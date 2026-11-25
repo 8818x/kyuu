@@ -1,6 +1,6 @@
 ---
 name: Kyuu
-description: Paper Editorial — a white broadsheet with black ink and one red rule.
+description: Paper Editorial — a warm newsprint page with black ink and one red rule, built around photographs of food.
 colors:
   ground: "#f7f5ef"
   paper: "#ffffff"
@@ -17,8 +17,8 @@ typography:
   display:
     fontFamily: "Taviraj, Georgia, serif"
     fontWeight: 500
-    fontSize: "clamp(2.5rem, 5vw, 4rem)"
-    lineHeight: 1.12
+    fontSize: "clamp(2.1rem, 3.4vw, 3.5rem)"
+    lineHeight: 1.06
     letterSpacing: "-0.015em"
   body:
     fontFamily: "'Noto Sans Thai', Arial, sans-serif"
@@ -29,31 +29,39 @@ typography:
     fontFamily: "'Noto Sans Thai', Arial, sans-serif"
     fontWeight: 500
     fontSize: "0.75rem"
-    lineHeight: 1.4
+    lineHeight: 1.5
     letterSpacing: "0.10em"
-  cjk:
-    fontFamily: "Arial, sans-serif"
-    fontWeight: 500
-    fontSize: "0.75rem"
-    lineHeight: 1.4
+  tracking-tiers:
+    wide: "0.16em"
+    label: "0.10em"
+    meta: "0.04em"
 spacing:
   tight: "8px"
   base: "16px"
   section: "32px"
   wide: "64px"
+motion:
+  fast: "0.18s"
+  base: "0.3s"
+  slow: "0.5s"
+  ease: "cubic-bezier(.2,.8,.2,1)"
 components:
   ink-link:
     backgroundColor: "transparent"
     textColor: "{colors.accent}"
     padding: "6px 0"
-  photo-mount:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.accent}"
-    padding: "14px"
   tab-active:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
     padding: "10px 6px"
+  next-plate:
+    backgroundColor: "transparent"
+    textColor: "{colors.secondary}"
+    padding: "10px 12px"
+  sheet:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    padding: "20px"
 ---
 
 # Design System: Kyuu
@@ -62,103 +70,119 @@ components:
 
 **Creative North Star: "Paper Editorial"**
 
-A serious broadsheet that happens to be about dinner. Newsprint ground, white photo mounts, black ink, one red rule. The page is set, not decorated: hairlines divide, dates are tabular, and the only saturated colour is a single vermilion used for marks and actions. Food photography carries every bit of warmth the page has.
+A quiet printed record of one person's meals. Newsprint ground, white paper for photographs and popups, black ink, and a single vermilion used only for marks and actions. The page is set, not decorated: hairlines divide, numbers are tabular, and photography carries the warmth.
 
-There are no cards, no shadows, no rounded panels, and no coloured buttons. Depth comes from paper against newsprint and from the rule that sits under the active thing. The red is deliberately scarce — it is the reader's pointer, not a landscape.
+No cards, no shadows, no rounded panels, no coloured buttons. Depth comes from paper against newsprint and from the rule under the active thing.
 
 **Key Characteristics:**
-- Newsprint `#f7f5ef`, white mounts `#ffffff`, ink `#161514` (16.7:1), secondary `#6a655e` (5.3:1).
-- One accent: vermilion `#bf2f1e` (5.29:1 on ground, 4.71:1 on surface, 5.77:1 on white). Darkened one step from the explored `#d23b2a` to clear AA on every surface.
-- Taviraj for display, Noto Sans Thai for reading, dates, folios and labels. Thai and Latin ship in every weight.
-- Square corners throughout. One-pixel rules. No shadows anywhere.
+- Newsprint `#f7f5ef`, paper `#ffffff`, ink `#161514` (16.7:1), secondary `#6a655e` (5.3:1 on ground).
+- One accent, vermilion `#bf2f1e` (5.29:1 on ground, 4.71:1 on surface, 5.77:1 on paper).
+- Taviraj for display, Noto Sans Thai for reading and labels; Latin and Thai subsets ship for every weight.
+- Square corners, one-pixel rules, no shadows.
+
+## The three views
+
+Routes are hash-based: `#/diary` (default), `#/archive`, `#/map`.
+
+### Diary — editorial split
+Two columns: photograph **70**, notes **30**. The photograph keeps its own aspect ratio (never cropped or distorted) and is vertically centred in a row at least `calc(100svh - 210px)` tall. The right column is a two-row grid: a centred title block, and a **Next plate** preview anchored to the bottom.
+
+Title block order: shop name (display), one meta line (`PLATE 036 · Apr 2, 2026 · Roti`, plate number in vermilion), an optional note, then an optional **On the map** action. On phones the meta splits into plate number / date · dish.
+
+**Next plate** replaces any filmstrip: a small thumbnail, the label, the next plate number, and the whole block is one button. The last plate wraps to the first. Changing plates fades the side column out (150 ms) and fades the new plate in (500 ms); reduced motion switches instantly.
+
+### Archive — masonry
+Genuine independent-column masonry (`app.js` places each tile into the shortest column, absolutely positioned). Four columns ≥980 px, three ≥620 px, two below. Tiles keep their natural aspect ratio, load lazily, and carry `width`/`height` so nothing shifts. Each caption is `number · date · dish` over the shop name; the current plate gets a 2 px vermilion rule above its caption. Hover scales the photograph 1.02. Batches of 40 with an IntersectionObserver "load more".
+
+### Map — ledger beside the map
+A 320 px surface list (26 % at tablet, a strip above the map on phones) beside Leaflet. Markers are one per *site*: places within ~16 m merge into one marker with a count. The map opens on the densest cluster of places; remote entries are announced as "N places sit outside this area" with a **Show / Back to the main area** toggle. Wheel zoom and the square zoom control are both enabled.
 
 ## Colors
 
-A printed page: warm-neutral paper, black ink, and one signal red.
+A printed page: warm-neutral paper, black ink, one signal red.
 
-### Primary
-- **Vermilion** (`#bf2f1e`): the only accent. Active tab and filter, plate label, tape flag, underlined actions, focus ring. Never a background fill.
-
-### Secondary
-- **Ink** (`#161514`): the primary text colour.
-
-### Neutral
-- **Newsprint** (`#f7f5ef`): the page ground.
-- **Paper** (`#ffffff`): photograph mounts, masthead, popup and sheet.
+- **Vermilion** (`#bf2f1e`): active tab and filter, plate numbers, focus ring, the rule under an active row. Never a background fill.
+- **Ink** (`#161514`): primary text.
+- **Newsprint** (`#f7f5ef`): page ground.
+- **Paper** (`#ffffff`): photographs, masthead, popup, sheet, map frame.
 - **Surface** (`#ece8de`): map list and binding rail.
-- **Secondary** (`#6a655e`): dates, metadata, captions.
-- **Rule** (`#d5cfc4`) and **Rule Strong** (`#bdb5a7`): one-pixel separators and input underlines.
-- **Photo Well** (`#e4e0d6`): the fill behind a photograph before it loads.
-- **Error Wash** (`#f3e0da`): map tile failure notice, with a red bottom rule.
+- **Secondary** (`#6a655e`): dates, captions, metadata — never for body copy.
+- **Rule / Rule strong**: 1 px separators and input underlines.
+- **Photo well** (`#e4e0d6`): fill behind a photograph before it loads.
+- **Error wash** (`#f3e0da`): map tile failure notice with a red bottom rule.
 
-### Named Rules
-**The One Red Rule.** Red marks a state or an action. It never fills a large area and never appears twice as decoration in the same component.
-**The Paper Rule.** Photographs sit on white paper. The ground is newsprint. They must never share a surface.
+### Named rules
+**The One Red Rule.** Red marks a state or an action; never a large fill, never twice in one component.
+**The Paper Rule.** Photographs sit on paper; the page is newsprint. They never share a surface.
 
 ## Typography
 
-**Display:** Taviraj (Georgia fallback), self-hosted in `fonts/`, Latin and Thai subsets per weight.
-**Body:** Noto Sans Thai (Arial fallback), self-hosted in `fonts/`, Latin and Thai subsets per weight.
-**Label:** Noto Sans Thai (Arial fallback), weight 500, same files as the body face.
-**Character:** Taviraj gives shop names a quiet printed authority in both scripts. Noto Sans Thai is built for long Thai reading and stays crisp on a phone; the same face at weight 500 handles dates and labels. Two voices, two jobs.
+- **Display** — Taviraj 500, `clamp(2.1rem, 3.4vw, 3.5rem)`, 1.06, -0.015em. Shop names.
+- **Body** — Noto Sans Thai 400, `1rem`, 1.8. Notes and longer text.
+- **Label** — Noto Sans Thai 500, `0.75rem` floor, uppercase, tracking tier: `0.16em` for counters and section heads, `0.10em` for tabs/filters/meta, `0.04em` for short mixed-case metadata.
+- **Wordmark** — Taviraj 400, `1.9rem`.
+- Numbers that change in place are `font-variant-numeric: tabular-nums`.
 
-### Hierarchy
-- **Display** (500, `clamp(2.5rem, 5vw, 4rem)`, 1.12, -0.015em): shop name; 40px on phones.
-- **Wordmark** (400, `1.9rem`): masthead.
-- **Body** (400, `1rem`, 1.8, max 68ch): notes.
-- **Annotation** (400, `1.12rem`, 1.8, max 66ch): the newest note, set above a rule.
-- **Label** (500, `0.75rem`, 1.4, 0.10em tracking, uppercase): tabs, filters, dates, plate numbers, counts. Micro labels such as plate numbers may drop to `0.62rem` but keep the same face and tracking.
-
-### Named Rules
-**The Two-Script Rule.** Every type role uses a face with real Thai glyphs. Latin and Thai never fall back to different families, and no role uses a system display face.
+**The Two-Script Rule.** Every role uses a face with real Thai glyphs; Latin and Thai never fall back to different families. No role drops below 12 px.
 
 ## Layout
 
-A 66px rail down the left edge (44px on phones), a masthead on white, and a newsprint reading area with a `clamp(20px, 4vw, 56px)` gutter and a 1560px cap. The Diary opens with one large mounted photograph beside a text column, followed by a ruled strip of numbered prints. The Map is a 320px searchable list beside the map; on phones it collapses to a strip above the map and a white sheet rises from the bottom. An Entry is one 960px column.
+A 66 px rail on the left (44 px on phones, 38 px under 380 px), a paper masthead, and a newsprint reading area with a `clamp(20px, 4vw, 56px)` gutter, capped at 1560 px. Breakpoints at 900 px, 600 px, and 380 px only.
 
-Breakpoints only at 900px and 600px. Rhythm: 8px inside groups, 16px base, 32px between related blocks, 64px between sections. More space above a heading than below it. The first print strip sits inside the first viewport at 1440×900.
+The masthead holds the wordmark and the three tabs. The dish filter belongs to the Map and is rendered inside the map panel on phones, so the masthead keeps a constant height across views; when a filter is active outside the Map, a state line (`Khao Kha Mu · 25 of 36 plates — Clear filter`) appears under the masthead.
+
+Rhythm: 8 px inside groups, 16 px base, 32 px between blocks, 64 px between sections.
 
 ## Elevation & Depth
 
-Flat. No shadows on mounts, controls, sheets, or popups. Depth is made from white paper on newsprint and from the red rule that marks the active element. The lightbox uses a dark surround, but that is a viewing surface, not a page surface.
+Flat everywhere. Depth is white paper on newsprint plus the red rule that marks the active element.
 
 ## Shapes
 
-Square everywhere. The plate label is a solid red rectangle overlapping the mount corner; the tape flag is a small folded notch. Map pins keep their two silhouettes — a red teardrop and an ink diamond — outlined in white so they read on light tiles.
+Square. Rules are 1 px; the active rule is 2 px. Map pins are one vermilion-led silhouette per dish type, outlined in paper so they read on light tiles.
 
 ## Components
 
 ### Buttons and links
-- **Ink link:** transparent, vermilion text, 1px red underline, Noto Sans Thai uppercase at 500, 6px 0. Hover deepens to `#962617`.
-- **Tabs:** Noto Sans Thai uppercase at 500, active gets a 2px red underline; 56px minimum width, 48px tall.
-- **Filters:** text only, active gets red text and a 2px red underline with a tabular count.
+- **Ink link:** transparent, vermilion, 1 px red underline, uppercase label, ≥44 px tall. Hover deepens to `#962617`.
+- **Tabs:** uppercase label, active gets ink text and a 2 px red underline; 56 px minimum width, 48 px tall.
+- **Filters:** text plus a tabular count; active gets red text and a 2 px red underline. On phones the strip scrolls horizontally with a soft right edge.
+- **On the map:** underlined vermilion label inside the diary's title block; switches to Map and selects that shop.
 
-### Photo mount
-- **Mount:** white, 1px `#d5cfc4` border, 14px padding, no shadow.
-- **Plate label:** red block, white Noto Sans Thai text at 500, overlapping the top-left corner.
+### Photograph
+Bare on the page: no mount, no border, no shadow. Missing photograph shows the photo well with a label.
 
+### Next plate
+Small thumbnail (`clamp(72px, 7vw, 104px)`), label, plate number; one button, ≥44 px tall, centred at the bottom of the notes column.
 
-### Print strip
-- Ruled top edge, numbered white thumbnails, current one marked by a 2px red bottom rule, last-viewed one by the tape flag.
+### Archive tile
+Photograph with natural ratio, then `number · date · dish`, then shop name. Current tile: 2 px vermilion rule above the caption and a vermilion number. Hover: 1.02 scale, red number, ink shop name.
 
 ### Map and sheet
-- **List:** surface ground, hairline separators, active row on white with a 2px red bottom rule.
-- **Popup:** white paper slip, ink text, one-pixel border, no shadow.
-- **Sheet:** white paper, red grip, same content as the popup, collapsible by the grip.
+- **List:** surface ground, hairline separators, active row on paper with a 2 px red bottom rule, 72 px tall.
+- **Marker:** one per site; a count badge when several places share an address.
+- **Popup:** paper slip, ink text, 1 px border, no shadow, scrollable content.
+- **Sheet (phones):** paper panel with a dimming scrim, `aria-modal`, focus trapped while open, Escape or the scrim closes it. Visit history scrolls inside; the Maps link is pinned outside the scroll area so it is always reachable.
 
-### Navigation
-- Wordmark and two tabs in the masthead. Focus ring is 2px vermilion with 3px offset.
+### Navigation and focus
+Wordmark plus three tabs. Focus ring: 2 px vermilion, 3 px offset; archive tiles and place rows use an inset offset so neighbours cannot hide the ring.
+
+## Motion
+
+Three durations only: `0.18s` for hover and colour, `0.3s` for sheet and disclosure, `0.5s` for entering content and image scale, all on `cubic-bezier(.2,.8,.2,1)`.
+
+Cross-view transitions use the View Transitions API: the tapped archive tile and the diary photograph share `view-transition-name: plate-flight` over 420 ms, and returning restores the archive's scroll position. Everything above is disabled under `prefers-reduced-motion: reduce`.
 
 ## Do's and Don'ts
 
-### Do:
-- **Do** keep the red to marks and actions; one red per component.
-- **Do** mount every photograph on white paper with a plate number.
-- **Do** keep the print strip inside the first desktop viewport.
-- **Do** keep all controls at least 44px with a visible red focus ring.
+### Do
+- Keep red to marks and actions; one red per component.
+- Let the photograph keep its own aspect ratio, always.
+- Keep every control at least 44 px with a visible red focus ring.
+- Announce state in words (`Khao Kha Mu · 25 of 36 plates`), not colour alone.
 
-### Don't:
-- **Don't** add cards, shadows, rounded panels, gradients, or glass.
-- **Don't** use a second accent colour; ink is a neutral mark.
-- **Don't** swap in a font without Thai glyphs for any type role.
-- **Don't** invent shops, photographs, ratings, or prices.
+### Don't
+- Don't add cards, shadows, rounded panels, gradients, or glass.
+- Don't introduce a second accent colour; ink is a neutral mark.
+- Don't crop a photograph to make a grid look tidier.
+- Don't invent shops, photographs, ratings, or prices.

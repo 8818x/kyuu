@@ -16,9 +16,9 @@ The owner is the only writer: one person recording their own meals. They are com
 
 ## Product Purpose
 
-A public map-and-diary of where to eat two specific pork dishes in Bangkok. Each entry records a shop, the date, which of the two dishes was eaten, a photo, and a short note, and appears both as a pin on a map and as a card in a diary.
+A public diary and map of one person's meals in Thailand: where they ate, when, what it was, and one photograph. Each entry records a shop, the date, a dish type, a photo, and the shop's Google Maps link, and appears both as a pin on a map and as a plate in the diary and its archive.
 
-Success means a visitor who lands from a link can tell where the shops are, tell the two dishes apart at a glance, and read an honest account of one of them.
+Success means a visitor who lands from a link can see one real plate, tell where that shop is, and move through the rest of the collection without confusion.
 
 ## Positioning
 
@@ -32,28 +32,30 @@ Visitors have no workflow. They open a link, look, and close it.
 
 ## Capabilities and Constraints
 
-- Two views: **Diary** (default) and **Map**, switched by tabs.
-- Diary filters: `All`, then only dish types that have entries.
-- Map pins distinguish the two dishes by shape and colour, and a summary line gives the shop and per-dish counts.
-- A pin opens a popup with the shop, date, dish, note, and an "Open in diary" action that switches views and lands on that card.
-- Exactly two dish types exist. This is settled scope, not a starting point; the filter vocabulary does not grow.
+- Three views, switched by tabs: **Diary** (default, one plate at a time with a Next plate preview), **Archive** (every plate, masonry), and **Map**.
+- Diary filters: `All`, then only dish types that have entries. The filter row lives with the Map; when a filter is active elsewhere, a state line says so and offers a clear.
+- Map pins distinguish dish types by colour, legend labels repeat the names, and places sharing an address collapse into one marker with a count.
+- The map opens on the densest cluster of places; entries far from it are offered as "N places sit outside this area" rather than zooming the whole country out.
+- A pin opens a popup (phones: a bottom sheet) with the shop, visit count, visit dates and the shop's map link.
+- Five dish types exist (Pad Thai / Hoi Tod, Roti, A la carte, Khao Kha Mu, Noodles). The stored `type` keys are English identifiers; the filter vocabulary grows only when a new type is first recorded.
+- Entries may carry a note; today none do, so the diary must stay legible without one.
 - Read-only for every visitor, permanently. No comments, reactions, accounts, submissions, likes, or analytics-driven features.
 - Static site: plain HTML, CSS, and vanilla JS, no build step, no framework, no server code, no database.
 - Leaflet and Esri World Street Map tiles load from CDNs.
-- Entries are hand-edited in `data/entries.js`; there is no editing UI and none is planned.
+- Entries are hand-edited in `data/entries.js` (or added with `scripts/add_entry.py`); there is no editing UI and none is planned.
 - Pin coordinates are parsed from a pasted Google Maps URL, so a short `maps.app.goo.gl` link silently yields no pin.
 - Hosted on GitHub Pages, public repository.
 - Must work on a phone: one-handed reading from a shared link is the main arrival case.
 
 ## Brand Commitments
 
-- Interface language is English. Dish labels are Thai transliterations: **Pad Thai / Hoi Tod** (one combined type for a visit with both ผัดไทย and หอยทอด), **Roti**, **A la carte**, and **Khao Kha Mu**. The stored `type` keys are English identifiers; a render label maps them to romanised Thai. Photo markers read "PLATE". The brand mark 九 (nine) in the binding rail is a logo, not interface copy.
+- Interface language is English. Dish labels are Thai transliterations: **Pad Thai / Hoi Tod** (one combined type for a visit with both ผัดไทย and หอยทอด), **Roti**, **A la carte**, **Khao Kha Mu**, and **Noodles**. The stored `type` keys are English identifiers; a render label maps them to romanised Thai. Photo markers read "PLATE". The brand mark 九 (nine) in the binding rail is a logo, not interface copy.
 - The site is named **Kyuu**, read from the mark 九. The wordmark in the masthead and the page title both use "Kyuu".
 
 ## Evidence on Hand
 
-- Exactly one sample entry exists in `data/entries.js` ("Sample Shop"), with an illustrated placeholder at `images/sample.svg`.
-- There are no real shops, real photos, quotes, ratings, press, or traffic numbers yet.
+- 36 real entries and photographs in `images/`, covering five dish types across Bangkok and one in Koh Samui.
+- No notes, ratings, prices, quotes, press, or traffic numbers: no entry has prose attached yet, and the layout must not pretend otherwise.
 
 Future work must not invent shops, visits, photographs, testimonials, or claims about places the owner has not recorded.
 
