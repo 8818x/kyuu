@@ -164,6 +164,16 @@ input{caret-color:var(--accent)}
 .pin-legend{display:flex;flex-direction:column;gap:10px;padding:12px 18px;border-bottom:1px solid var(--rule);font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);line-height:1.5}
 .pin-key{display:flex;align-items:center;gap:9px}
 .pin-key svg{flex:none}
+.map-outliers{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--rule);font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);line-height:1.5}
+.map-outlier-btn{appearance:none;background:none;border:0;border-bottom:1px solid var(--accent);padding:0 0 2px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--accent);cursor:pointer;transition:color var(--t-fast) ease,border-color var(--t-fast) ease;min-height:44px;display:inline-flex;align-items:center}
+.map-outlier-btn:hover{color:var(--accent-deep);border-color:var(--accent-deep)}
+/* Leaflet controls, squared to the page and thumb-sized on touch */
+.leaflet-bar.leaflet-control-zoom{border:1px solid var(--rule);border-radius:0;box-shadow:none}
+.leaflet-bar.leaflet-control-zoom a{width:36px;height:36px;line-height:34px;border-radius:0;border-bottom:1px solid var(--rule);background:var(--paper);color:var(--ink);font-family:var(--label);font-size:1.1rem}
+.leaflet-bar.leaflet-control-zoom a:last-child{border-bottom:0}
+.leaflet-bar.leaflet-control-zoom a:hover{background:var(--surface);color:var(--accent)}
+.leaflet-bar.leaflet-control-zoom a:focus-visible{position:relative;z-index:1}
+.leaflet-touch .leaflet-bar.leaflet-control-zoom a{width:44px;height:44px;line-height:42px}
 .map-count{font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-wide);color:var(--accent);font-variant-numeric:tabular-nums}
 .list-body{display:flex;flex-direction:column;min-height:0;flex:1}
 .shop-items{overflow-y:auto;min-height:0;flex:1}
@@ -185,6 +195,12 @@ input{caret-color:var(--accent)}
 .map-error{position:absolute;z-index:500;top:0;left:0;right:0;margin:0;padding:10px 14px;background:var(--error);color:var(--ink);border-bottom:1px solid var(--accent);font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta)}
 .map-pin{background:none;border:0}
 .map-pin svg{display:block}
+.pin-wrap{position:relative;display:block}
+.pin-count{position:absolute;top:-4px;right:-6px;min-width:17px;height:17px;padding:0 3px;display:grid;place-items:center;background:var(--paper);color:var(--accent);border:1px solid var(--accent);font-family:var(--label);font-size:.68rem;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.site-list{display:flex;flex-direction:column;gap:2px;margin-top:8px;min-width:180px}
+.site-choice{appearance:none;background:none;border:0;border-top:1px solid var(--rule);padding:10px 0;text-align:left;font-family:var(--display);font-size:1.02rem;line-height:1.35;color:var(--ink);cursor:pointer;min-height:44px;transition:color var(--t-fast) ease}
+.site-choice:hover{color:var(--accent)}
+.site-choice:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* leaflet, set like a paper slip */
 .leaflet-container{font-family:var(--body);background:var(--surface)}

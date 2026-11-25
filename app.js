@@ -33,6 +33,7 @@ let activeFilter = filters[0];
 let selectedPlateId = null;
 let map = null;
 let markers = new Map();
+let sites = new Map();
 let selectedShopKey = null;
 let sheetTrigger = null;
 let popupTrigger = null;
@@ -670,19 +671,121 @@ function makeMeta(entry) {
 
 /* ---------- Map ---------- */
 
+function pinSvg(color) {
+  return '<svg width="28" height="38" viewBox="0 0 28 38" aria-hidden="true">' +
+    '<path d="M14 36.5S2.5 23.2 2.5 14a11.5 11.5 0 0 1 23 0c0 9.2-11.5 22.5-11.5 22.5Z" ' +
+    'fill="' + color + '" stroke="#ffffff" stroke-width="2.2"/>' +
+    '<circle cx="14" cy="14" r="4" fill="#ffffff"/></svg>';
+}
+
 function pinIcon(entry) {
   const color = typeColor(typesOf(entry)[0] || "All");
   return L.divIcon({
     className: "map-pin",
-    html: '<svg width="28" height="38" viewBox="0 0 28 38" aria-hidden="true">' +
-      '<path d="M14 36.5S2.5 23.2 2.5 14a11.5 11.5 0 0 1 23 0c0 9.2-11.5 22.5-11.5 22.5Z" ' +
-      'fill="' + color + '" stroke="#ffffff" stroke-width="2.2"/>' +
-      '<circle cx="14" cy="14" r="4" fill="#ffffff"/></svg>',
+    html: pinSvg(color),
     iconSize: [28, 38],
     iconAnchor: [14, 38],
     popupAnchor: [0, -34]
   });
 }
+
+/* Places within ~70 m of each other share one marker: several shops inside the
+   same food court would otherwise pile into a single unreadable blob. */
+const SITE_RADIUS = 0.00015;
+
+function buildSites() {
+  sites = new Map();
+  shopGroups().forEach((group) => {
+    const pos = groupPosition(group);
+    if (!pos) return;
+    let site = null;
+    sites.forEach((candidate) => {
+      if (site) return;
+      if (Math.abs(candidate.pos[0] - pos[0]) <= SITE_RADIUS &&
+          Math.abs(candidate.pos[1] - pos[1]) <= SITE_RADIUS) site = candidate;
+    });
+    if (!site) {
+      site = { key: "site-" + sites.size, pos, groups: [] };
+      sites.set(site.key, site);
+    }
+    site.groups.push(group.key);
+  });
+}
+
+function siteIcon(site) {
+  const first = shopGroups().get(site.groups[0]);
+  const color = typeColor(typesOf(first.visits[0].entry)[0] || "All");
+  const count = site.groups.length;
+  const badge = count > 1 ? '<span class="pin-count">' + count + "</span>" : "";
+  return L.divIcon({
+    className: "map-pin",
+    html: '<span class="pin-wrap">' + pinSvg(color) + badge + "</span>",
+    iconSize: [28, 38],
+    iconAnchor: [14, 38],
+    popupAnchor: [0, -34]
+  });
+}
+
+function siteKeyOfGroup(groupKey) {
+  let found = null;
+  sites.forEach((site) => {
+    if (!found && site.groups.includes(groupKey)) found = site.key;
+  });
+  return found;
+}
+
+function siteLabel(site) {
+  if (site.groups.length === 1) {
+    const group = shopGroups().get(site.groups[0]);
+    const latest = group.visits[0].entry;
+    const count = group.visits.length;
+    return group.shop + ", " + dishLabel(latest.type) + (count > 1 ? ", " + count + " visits" : "");
+  }
+  return site.groups.length + " places at this address";
+}
+
+function sitePopup(site) {
+  const box = document.createElement("div");
+  const title = document.createElement("strong");
+  title.textContent = site.groups.length + " places here";
+  box.appendChild(title);
+  const list = document.createElement("div");
+  list.className = "site-list";
+  site.groups.forEach((groupKey) => {
+    const group = shopGroups().get(groupKey);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "site-choice";
+    btn.textContent = group.shop;
+    btn.lang = "th";
+    btn.addEventListener("click", () => {
+      map.closePopup();
+      activateShop(groupKey, btn);
+    });
+    list.appendChild(btn);
+  });
+  box.appendChild(list);
+  return box;
+}
+
+function openSite(site, trigger) {
+  if (site.groups.length === 1) {
+    activateShop(site.groups[0], trigger);
+    return;
+  }
+  const marker = markers.get(site.key);
+  selectedShopKey = null;
+  highlightShop(null);
+  map.setView(site.pos, Math.max(map.getZoom(), 17), { animate: !prefersReducedMotion() });
+  popupTrigger = trigger || marker?.getElement() || null;
+  L.popup({ offset: [0, -34] })
+    .setLatLng(site.pos)
+    .setContent(sitePopup(site))
+    .openOn(map);
+  const first = document.querySelector(".leaflet-popup-content .site-choice");
+  if (first) first.focus({ preventScroll: true });
+}
+
 
 function makePlaceRow(group) {
   const latest = group.visits[0].entry;
@@ -740,9 +843,10 @@ function highlightShop(id) {
   shopItemsBox.querySelectorAll(".place-row").forEach((el) => {
     el.classList.toggle("is-active", el.dataset.id === id);
   });
-  markers.forEach((marker, markerId) => {
+  const activeSite = id ? siteKeyOfGroup(id) : null;
+  markers.forEach((marker, siteKey) => {
     const el = marker.getElement();
-    if (el) el.classList.toggle("is-active", markerId === id);
+    if (el) el.classList.toggle("is-active", siteKey === activeSite);
   });
 }
 
@@ -781,7 +885,7 @@ function popupFor(group) {
 function activateShop(id, trigger) {
   const group = visibleMapGroups().find((g) => g.key === id) || shopGroups().get(id);
   if (!group) return;
-  const marker = markers.get(id);
+  const marker = markers.get(siteKeyOfGroup(id) || id);
   const pos = groupPosition(group);
   selectedShopKey = id;
   highlightShop(id);
@@ -846,23 +950,78 @@ function renderShopList() {
   updateMapMarkers();
 }
 
+let mapFocus = "cluster";
+let mapOutliers = [];
+
+/* Picks the densest group of places so the map opens where the diary actually is,
+   instead of zooming out to fit a lone holiday entry. */
+function clusterPoints(points, radius = 0.02) {
+  if (!points.length) return { cluster: [], outliers: [] };
+  let best = null;
+  points.forEach((point) => {
+    const near = points.filter((other) =>
+      Math.abs(other[0] - point[0]) <= radius && Math.abs(other[1] - point[1]) <= radius);
+    if (!best || near.length > best.near.length) best = { near };
+  });
+  const cluster = best.near;
+  const outliers = points.filter((point) => !cluster.includes(point));
+  return { cluster, outliers };
+}
+
+function fitMapTo(points, animate = true) {
+  if (!map || !points.length) return;
+  map.fitBounds(L.latLngBounds(points), {
+    padding: [40, 40],
+    maxZoom: 15,
+    animate: animate && !prefersReducedMotion()
+  });
+}
+
+function renderMapOutliers() {
+  const box = $("map-outliers");
+  if (!box) return;
+  const count = mapOutliers.length;
+  box.hidden = count === 0;
+  if (!count) { box.replaceChildren(); return; }
+  const text = document.createElement("span");
+  text.textContent = count === 1
+    ? "1 place sits outside this area"
+    : count + " places sit outside this area";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "map-outlier-btn";
+  btn.textContent = mapFocus === "outliers" ? "Back to the main area" : "Show";
+  btn.addEventListener("click", () => {
+    mapFocus = mapFocus === "outliers" ? "cluster" : "outliers";
+    updateMapMarkers();
+  });
+  box.replaceChildren(text, btn);
+}
+
 function updateMapMarkers() {
   if (!map) return;
   const allowed = new Set(visibleMapGroups().map((group) => group.key));
   const points = [];
-  markers.forEach((marker, id) => {
-    const group = shopGroups().get(id);
-    const pos = group ? groupPosition(group) : null;
-    if (allowed.has(id) && pos) {
+  markers.forEach((marker, siteKey) => {
+    const site = sites.get(siteKey);
+    const visible = site ? site.groups.some((groupKey) => allowed.has(groupKey)) : false;
+    if (visible && site) {
       if (!map.hasLayer(marker)) marker.addTo(map);
-      points.push(pos);
+      points.push(site.pos);
     } else if (map.hasLayer(marker)) {
       map.removeLayer(marker);
     }
   });
-  if (points.length) {
-    map.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 15, animate: !prefersReducedMotion() });
+  if (!points.length) {
+    mapOutliers = [];
+    renderMapOutliers();
+    return;
   }
+  const { cluster, outliers } = clusterPoints(points);
+  mapOutliers = outliers;
+  const showingOutliers = mapFocus === "outliers" && outliers.length > 0;
+  renderMapOutliers();
+  fitMapTo(showingOutliers ? outliers : (cluster.length ? cluster : points));
 }
 
 function ensureMap() {
@@ -874,7 +1033,7 @@ function ensureMap() {
     $("map-error").hidden = false;
     return;
   }
-  map = L.map("map", { scrollWheelZoom: true, zoomControl: false }).setView([13.7563, 100.5018], 12);
+  map = L.map("map", { scrollWheelZoom: true, zoomControl: true, zoomSnap: 0.5 }).setView([13.7563, 100.5018], 12);
   const tiles = L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
     {
@@ -892,24 +1051,20 @@ function ensureMap() {
     }
   });
 
-  shopGroups().forEach((group) => {
-    const pos = groupPosition(group);
-    if (!pos) return;
-    const latest = group.visits[0].entry;
-    const count = group.visits.length;
-    const label = group.shop + ", " + dishLabel(latest.type)
-      + (count > 1 ? ", " + count + " visits" : "");
-    const marker = L.marker(pos, { icon: pinIcon(latest), title: label, keyboard: true });
+  buildSites();
+  sites.forEach((site) => {
+    const label = siteLabel(site);
+    const marker = L.marker(site.pos, { icon: siteIcon(site), title: label, keyboard: true });
     marker.on("add", () => {
       const node = marker.getElement();
       if (node) {
         node.setAttribute("aria-label", label);
         node.setAttribute("role", "button");
-        node.classList.toggle("is-active", group.key === selectedShopKey);
+        node.classList.toggle("is-active", site.groups.includes(selectedShopKey));
       }
     });
-    marker.on("click", () => activateShop(group.key, marker.getElement()));
-    markers.set(group.key, marker);
+    marker.on("click", () => openSite(site, marker.getElement()));
+    markers.set(site.key, marker);
   });
 
   map.on("popupclose", () => {
