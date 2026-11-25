@@ -84,10 +84,10 @@ input{caret-color:var(--accent)}
 .filter-row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:66px;flex-wrap:wrap;position:relative}
 /* a soft right edge tells the reader the strip continues off-screen */
 @media (max-width:600px){
-  .filter-row::after{content:"";position:absolute;top:0;right:0;bottom:0;width:34px;pointer-events:none;background:linear-gradient(to right,transparent,var(--paper))}
+  .filter-row::after{content:"";position:absolute;top:0;right:0;bottom:0;width:34px;pointer-events:none;background:linear-gradient(to right,transparent,var(--ground))}
 }
-.map-filters{padding:0 var(--pad) 16px;background:var(--paper)}
-.map-filters .filter-row{min-height:0;padding:0;border-bottom:1px solid var(--rule)}
+.map-filters{padding:0 0 18px}
+.map-filters .filter-row{min-height:0;padding:0 0 6px;border-bottom:1px solid var(--rule)}
 .stamp-filters{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
 .filter{appearance:none;background:none;border:0;border-bottom:2px solid transparent;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);min-height:44px;padding:8px 0;cursor:pointer;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
 .filter:hover{color:var(--ink)}

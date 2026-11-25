@@ -1264,17 +1264,14 @@ function parseRoute() {
   return { view: "diary" };
 }
 
-/* Phones keep a constant masthead height: the dish filter only belongs to the
-   Map, so there it moves down into the map panel instead of growing the header. */
+/* The dish filter belongs to the Map, so it lives in the map panel at every size:
+   the masthead keeps one height across all three views. */
 function syncFilterPlacement() {
   const row = document.querySelector(".filter-row");
   const slot = $("map-filters");
-  const masthead = document.querySelector(".masthead");
-  if (!row || !slot || !masthead) return;
-  const onPhone = isPhone();
-  const target = onPhone ? slot : masthead;
-  if (row.parentElement !== target) target.appendChild(row);
-  slot.hidden = !onPhone;
+  if (!row || !slot) return;
+  if (row.parentElement !== slot) slot.appendChild(row);
+  slot.hidden = false;
 }
 
 function syncLayout() {
