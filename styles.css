@@ -81,7 +81,13 @@ input{caret-color:var(--accent)}
 .tab{appearance:none;border:0;border-bottom:2px solid transparent;background:none;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);min-height:48px;min-width:56px;padding:10px 6px;cursor:pointer;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
 .tab:hover,.tab[aria-pressed="true"]{color:var(--ink)}
 .tab[aria-pressed="true"]{border-bottom-color:var(--accent)}
-.filter-row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:66px;flex-wrap:wrap}
+.filter-row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:66px;flex-wrap:wrap;position:relative}
+/* a soft right edge tells the reader the strip continues off-screen */
+@media (max-width:600px){
+  .filter-row::after{content:"";position:absolute;top:0;right:0;bottom:0;width:34px;pointer-events:none;background:linear-gradient(to right,transparent,var(--paper))}
+}
+.map-filters{padding:0 var(--pad) 16px;background:var(--paper)}
+.map-filters .filter-row{min-height:0;padding:0;border-bottom:1px solid var(--rule)}
 .stamp-filters{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
 .filter{appearance:none;background:none;border:0;border-bottom:2px solid transparent;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);min-height:44px;padding:8px 0;cursor:pointer;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
 .filter:hover{color:var(--ink)}
@@ -148,11 +154,14 @@ input{caret-color:var(--accent)}
 .archive-mat{display:block;position:relative;overflow:hidden}
 .archive-mat img{display:block;width:100%;height:auto;max-width:none;background:var(--photo-well);user-select:none;-webkit-user-drag:none;transform-origin:center;transition:transform var(--t-slow) var(--ease)}
 .archive-tile:hover .archive-mat img{transform:scale(1.02)}
-.archive-tile.is-current .archive-mat::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent);z-index:1}
-.archive-caption{display:flex;align-items:baseline;gap:8px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);padding-top:12px;line-height:1.6;overflow:hidden;white-space:nowrap}
+.archive-tile.is-current .archive-caption-wrap{border-top:2px solid var(--accent);padding-top:10px;margin-top:2px}
+.archive-caption-wrap{display:block;padding-top:12px}
+.archive-caption{display:flex;align-items:baseline;gap:8px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);line-height:1.5;overflow:hidden;white-space:nowrap}
 .archive-caption b{flex:none;font-weight:400;font-variant-numeric:tabular-nums;transition:color var(--t-fast) ease}
 .archive-tile:hover .archive-caption b,.archive-tile.is-current .archive-caption b{color:var(--accent)}
 .archive-sub{min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:var(--track-meta)}
+.archive-shop{display:block;margin-top:3px;font-family:var(--display);font-size:.95rem;line-height:1.35;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archive-tile:hover .archive-shop{color:var(--accent)}
 .archive-more{appearance:none;background:none;border:0;border-bottom:1px solid var(--rule-strong);padding:0 0 3px;margin-top:clamp(24px,3vw,44px);font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);color:var(--secondary);cursor:pointer;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
 .archive-more:hover{color:var(--accent);border-color:var(--accent)}
 ::view-transition-group(plate-flight){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
@@ -274,6 +283,14 @@ body.sheet-open{overflow:hidden}
   .next-plate{align-self:center;justify-self:auto}
   .archive-caption{flex-wrap:wrap;white-space:normal;gap:2px 8px;line-height:1.5}
   .archive-sub{flex-basis:100%}
+}
+
+@media (max-width:380px){
+  :root{--rail:38px}
+  .masthead-row{gap:8px}
+  .wordmark{font-size:1.2rem}
+  .page-tabs{gap:8px}
+  .tab{min-width:44px;padding:10px 2px;letter-spacing:.06em}
 }
 
 @media (max-width:600px){

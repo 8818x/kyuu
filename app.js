@@ -483,9 +483,16 @@ function makeArchiveTile(item) {
   const sub = document.createElement("span");
   sub.className = "archive-sub";
   sub.textContent = [formatDate(entry.date), dishLabel(entry.type)].filter(Boolean).join(" · ");
+  const shop = document.createElement("span");
+  shop.className = "archive-shop";
+  shop.lang = "th";
+  shop.textContent = entry.shop || "Untitled";
   caption.append(no, sub);
+  const captionWrap = document.createElement("span");
+  captionWrap.className = "archive-caption-wrap";
+  captionWrap.append(caption, shop);
 
-  tile.append(mat, caption);
+  tile.append(mat, captionWrap);
   tile.setAttribute("aria-label",
     "Plate " + plateNumber(entry) + ", " + (entry.shop || "untitled") + (entry.date ? ", " + formatDate(entry.date) : ""));
   tile.addEventListener("click", (e) => openPlateFromArchive(id, tile, e.detail === 0));
@@ -1257,6 +1264,19 @@ function parseRoute() {
   return { view: "diary" };
 }
 
+/* Phones keep a constant masthead height: the dish filter only belongs to the
+   Map, so there it moves down into the map panel instead of growing the header. */
+function syncFilterPlacement() {
+  const row = document.querySelector(".filter-row");
+  const slot = $("map-filters");
+  const masthead = document.querySelector(".masthead");
+  if (!row || !slot || !masthead) return;
+  const onPhone = isPhone();
+  const target = onPhone ? slot : masthead;
+  if (row.parentElement !== target) target.appendChild(row);
+  slot.hidden = !onPhone;
+}
+
 function syncLayout() {
   const masthead = document.querySelector(".masthead");
   const content = document.querySelector(".content");
@@ -1265,6 +1285,7 @@ function syncLayout() {
     const offset = Math.round(masthead.offsetHeight + top + 24);
     document.documentElement.style.setProperty("--map-offset", offset + "px");
   }
+  syncFilterPlacement();
   listToggle.disabled = !isPhone();
   listToggle.setAttribute("aria-expanded", String(
     isPhone() ? ledgerList.dataset.expanded === "true" : true
