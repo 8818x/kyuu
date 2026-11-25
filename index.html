@@ -6,7 +6,7 @@
   <title>Kyuu</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=155">
+  <link rel="stylesheet" href="styles.css?v=157">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,6 +30,10 @@
       </div>
       <div class="filter-row">
         <div id="filters" class="stamp-filters" aria-label="Filter by dish"></div>
+      </div>
+      <div id="filter-state" class="filter-state" hidden>
+        <span id="filter-state-text"></span>
+        <button id="filter-clear" class="filter-clear" type="button">Clear filter</button>
       </div>
     </header>
 
@@ -95,7 +99,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="data/entries.js?v=155"></script>
-  <script src="app.js?v=155"></script>
+  <script src="data/entries.js?v=157"></script>
+  <script src="app.js?v=157"></script>
 </body>
 </html>

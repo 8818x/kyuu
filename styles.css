@@ -88,6 +88,9 @@ input{caret-color:var(--accent)}
 .filter[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}
 .filter b{font-weight:400;color:var(--secondary);font-variant-numeric:tabular-nums;margin-left:8px}
 .filter[aria-pressed="true"] b{color:var(--accent)}
+.filter-state{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 0 14px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);line-height:1.5}
+.filter-clear{appearance:none;background:none;border:0;border-bottom:1px solid var(--accent);padding:0 0 2px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--accent);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
+.filter-clear:hover{color:var(--accent-deep);border-color:var(--accent-deep)}
 
 /* shared */
 .content{padding:clamp(24px,2vw,32px) var(--pad) 100px}
@@ -109,8 +112,11 @@ input{caret-color:var(--accent)}
 .plate.is-missing .plate-missing{display:block;font-family:var(--label);font-size:.75rem;letter-spacing:.14em;color:var(--secondary);padding:24px;text-align:center}
 .plate-side{display:grid;grid-template-rows:1fr auto;gap:clamp(20px,3vw,40px);height:100%;padding-block:clamp(6px,3vh,32px);text-align:center}
 .plate-head{align-self:center;justify-self:center;max-width:32ch}
-.plate-meta{margin:clamp(16px,2vw,24px) 0 0;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);line-height:1.9;text-wrap:balance}
+.plate-meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 10px;margin:clamp(16px,2vw,24px) 0 0;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);line-height:1.9}
 .plate-meta .plate-no{color:var(--accent)}
+.plate-rest::before{content:"·";margin-right:10px;color:var(--secondary)}
+.plate-action{appearance:none;background:none;border:0;border-bottom:1px solid var(--accent);padding:6px 0;margin-top:clamp(16px,2vw,22px);font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--accent);cursor:pointer;min-height:44px;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
+.plate-action:hover{color:var(--accent-deep);border-color:var(--accent-deep)}
 .shop-name{font-family:var(--display);font-size:clamp(2.1rem,3.4vw,3.5rem);font-weight:500;line-height:1.06;letter-spacing:-.015em;margin:0;text-wrap:balance}
 .plate-head .inscription{font-family:var(--body);font-size:1rem;line-height:1.7;color:var(--secondary);max-width:34ch;margin:clamp(18px,2.4vw,26px) auto 0;border:0;padding:0;text-align:center}
 .next-plate{appearance:none;background:none;border:0;padding:10px 12px;display:inline-flex;flex-direction:column;align-items:center;gap:10px;margin:0 auto;color:var(--secondary);font-family:var(--label);cursor:pointer;align-self:end;justify-self:center;transition:color var(--t-fast) ease}
@@ -294,6 +300,8 @@ body.sheet-open{overflow:hidden}
   .plate-side{height:auto;grid-template-rows:auto auto;gap:26px;padding-block:0 8px}
   .plate-head{margin-top:6px;max-width:38ch}
   .shop-name{font-size:clamp(1.9rem,7vw,2.4rem);margin-top:14px}
+  .plate-meta{flex-direction:column;gap:2px;line-height:1.7}
+  .plate-rest::before{content:none}
   .plate-head .inscription{margin-top:16px}
   .next-plate{align-self:stretch;justify-self:stretch;margin:0;flex-direction:row;justify-content:center;gap:14px;padding-block:18px 0;border-top:1px solid var(--rule)}
   .next-plate-thumb{width:64px}

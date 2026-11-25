@@ -314,10 +314,14 @@ function makeFeatured(item, list, isEntering) {
   const bits = [formatDate(entry.date), dishLabel(typesOf(entry))].filter(Boolean);
   if (bits.length) {
     const rest = document.createElement("span");
-    rest.textContent = " · " + bits.join(" · ");
+    rest.className = "plate-rest";
+    rest.textContent = bits.join(" · ");
     meta.appendChild(rest);
   }
+  meta.setAttribute("aria-label", "PLATE " + plateNumber(entry) + (bits.length ? " · " + bits.join(" · ") : ""));
   head.append(title, meta);
+  const onMap = makeOnMapButton(entry, index);
+  if (onMap) head.appendChild(onMap);
   appendNote(head, entry);
 
   col.append(head, makeNextPlate(list, item));
@@ -330,6 +334,19 @@ function makeMissingLabel(entry) {
   label.className = "plate-missing";
   label.textContent = "PLATE " + plateNumber(entry) + " — PHOTO UNAVAILABLE";
   return label;
+}
+
+function makeOnMapButton(entry, index) {
+  if (!coordsFromLink(entry.maps)) return null;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "plate-action";
+  btn.textContent = "On the map";
+  btn.addEventListener("click", () => {
+    goRoute("#/map");
+    requestAnimationFrame(() => activateShop(shopKey(entry, index), btn));
+  });
+  return btn;
 }
 
 function makeNextPlate(list, item) {
@@ -935,7 +952,7 @@ function renderPinLegend(groups) {
 
 function renderShopList() {
   const list = visibleMapGroups();
-  mapCount.textContent = pad(list.length) + (list.length === 1 ? " PLACE" : " PLACES");
+  mapCount.textContent = pad(list.length);
   renderPinLegend(list);
   if (!list.length) {
     shopItemsBox.replaceChildren(emptyState(
@@ -1173,6 +1190,7 @@ sheetClose.addEventListener("click", closeSheet);
 sheetGrip.addEventListener("click", toggleSheet);
 sheet.addEventListener("keydown", trapSheetFocus);
 $("sheet-scrim").addEventListener("click", closeSheet);
+$("filter-clear").addEventListener("click", () => setFilter(filters[0]));
 
 /* ---------- Filters and routing ---------- */
 
@@ -1208,8 +1226,11 @@ function setFilter(label, rerender = true) {
   activeFilter = label;
   updateFilters();
   if (!rerender) return;
-  renderDiary();
+  const view = parseRoute().view;
+  if (view === "archive") renderArchive();
+  else renderDiary();
   renderShopList();
+  syncFilterState(view);
   const shown = visibleEntries().length;
   announce(label === filters[0]
     ? "Showing all entries. " + (shown === 1 ? "1 entry." : shown + " entries.")
@@ -1250,6 +1271,21 @@ function syncLayout() {
   ));
 }
 
+const filterState = $("filter-state");
+const filterStateText = $("filter-state-text");
+
+/* The dish filter lives on the Map, but it keeps narrowing Diary and Archive.
+   Outside Map, say so and offer a way out instead of filtering silently. */
+function syncFilterState(view) {
+  const active = activeFilter !== filters[0];
+  const show = active && view !== "map";
+  filterState.hidden = !show;
+  if (!show) return;
+  const shown = visibleEntries().length;
+  filterStateText.textContent = dishLabel(activeFilter) + " · " + shown + " of " + entries.length
+    + (entries.length === 1 ? " plate" : " plates");
+}
+
 function renderRoute() {
   const route = parseRoute();
   closeSheet();
@@ -1266,6 +1302,7 @@ function renderRoute() {
   mapPanel.hidden = route.view !== "map";
   if (route.view !== "diary") document.body.classList.remove("diary-few");
   archiveBack.hidden = route.view !== "diary" || !archiveReturn;
+  syncFilterState(route.view);
 
   if (route.view === "map") {
     renderShopList();
