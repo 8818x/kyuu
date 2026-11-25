@@ -6,7 +6,7 @@
   <title>Kyuu</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=154">
+  <link rel="stylesheet" href="styles.css?v=155">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,7 +73,8 @@
     </main>
   </div>
 
-  <div id="sheet" class="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-shop" aria-hidden="true">
+  <div id="sheet-scrim" class="sheet-scrim" hidden></div>
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-shop" aria-hidden="true">
     <div class="sheet-inner">
       <button id="sheet-grip" class="sheet-grip" type="button" aria-label="Collapse details" aria-expanded="true">
         <span></span>
@@ -88,13 +89,13 @@
       <p id="sheet-date" class="sheet-date"></p>
       <div id="sheet-detail" class="sheet-detail">
         <div id="sheet-note" class="sheet-note"></div>
-        <a id="sheet-link" class="ink-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open in Google Maps</a>
       </div>
+      <a id="sheet-link" class="ink-link sheet-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open in Google Maps</a>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="data/entries.js?v=154"></script>
-  <script src="app.js?v=154"></script>
+  <script src="data/entries.js?v=155"></script>
+  <script src="app.js?v=155"></script>
 </body>
 </html>

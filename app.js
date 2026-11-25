@@ -1129,6 +1129,8 @@ function openSheet(group, trigger) {
   sheetGrip.setAttribute("aria-label", "Collapse details");
   sheetGrip.setAttribute("aria-expanded", "true");
   sheet.setAttribute("aria-hidden", "false");
+  $("sheet-scrim").hidden = false;
+  document.body.classList.add("sheet-open");
   requestAnimationFrame(() => sheetClose.focus({ preventScroll: true }));
   announce(group.shop + ", " + count + (count === 1 ? " visit" : " visits") + " opened.");
 }
@@ -1137,8 +1139,27 @@ function closeSheet() {
   if (sheet.dataset.open !== "true") return;
   sheet.dataset.open = "false";
   sheet.setAttribute("aria-hidden", "true");
+  $("sheet-scrim").hidden = true;
+  document.body.classList.remove("sheet-open");
   if (sheetTrigger && document.contains(sheetTrigger)) sheetTrigger.focus({ preventScroll: true });
   sheetTrigger = null;
+}
+
+/* Keep Tab inside the sheet while it is open. */
+function trapSheetFocus(event) {
+  if (event.key !== "Tab" || sheet.dataset.open !== "true") return;
+  const stops = [...sheet.querySelectorAll("button, a[href], [tabindex]:not([tabindex='-1'])")]
+    .filter((el) => !el.hidden && el.offsetParent !== null);
+  if (!stops.length) return;
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 function toggleSheet() {
@@ -1150,6 +1171,8 @@ function toggleSheet() {
 
 sheetClose.addEventListener("click", closeSheet);
 sheetGrip.addEventListener("click", toggleSheet);
+sheet.addEventListener("keydown", trapSheetFocus);
+$("sheet-scrim").addEventListener("click", closeSheet);
 
 /* ---------- Filters and routing ---------- */
 

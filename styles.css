@@ -226,10 +226,12 @@ input{caret-color:var(--accent)}
 .leaflet-control-attribution{font-family:var(--label);font-size:var(--meta-size)}
 
 /* phone sheet */
+.sheet-scrim{position:fixed;inset:0;z-index:1150;background:rgba(22,21,20,.38)}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:1200;visibility:hidden;transform:translateY(102%);transition:transform var(--t-base) var(--ease),visibility 0s linear var(--t-base)}
 .sheet[data-open="true"]{visibility:visible;transform:translateY(0);transition:transform var(--t-base) var(--ease),visibility 0s}
-.sheet-inner{position:relative;margin:0 10px;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-bottom:0;padding:20px 20px calc(18px + env(safe-area-inset-bottom));max-height:74vh;overflow-y:auto}
-.sheet-grip{display:grid;place-items:center;width:52px;height:44px;margin:0 auto -8px;appearance:none;border:0;background:none;cursor:pointer;padding:0}
+body.sheet-open{overflow:hidden}
+.sheet-inner{position:relative;margin:0 10px;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-bottom:0;padding:20px 20px calc(18px + env(safe-area-inset-bottom));max-height:74vh;display:flex;flex-direction:column;overflow:hidden}
+.sheet-grip{display:grid;place-items:center;width:52px;height:44px;margin:0 auto -8px;appearance:none;border:0;background:none;cursor:pointer;padding:0;flex:none}
 .sheet-grip span{display:block;width:44px;height:3px;margin:auto;background:var(--rule-strong)}
 .sheet-close{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;appearance:none;border:0;background:none;color:var(--secondary);cursor:pointer}
 .sheet-shop{font-family:var(--display);font-size:1.7rem;line-height:1.15;font-weight:400;margin:14px 0 4px;padding-right:44px}
@@ -239,9 +241,9 @@ input{caret-color:var(--accent)}
 .sheet-visit:first-child{border-top:0;padding-top:0;margin-top:0}
 .visit-meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .visit-note{margin:6px 0 0;color:var(--ink)}
-.sheet-detail{max-height:0;overflow:hidden;transition:max-height .3s ease}
-.sheet[data-collapsed="false"] .sheet-detail{max-height:50vh}
-.sheet-detail .ink-link{display:block;margin-top:14px}
+.sheet-detail{max-height:0;overflow:hidden;transition:max-height var(--t-base) ease;flex:none}
+.sheet[data-collapsed="false"] .sheet-detail{max-height:min(46vh,420px);overflow-y:auto;overscroll-behavior:contain;flex:0 1 auto}
+.sheet-link{flex:none;margin-top:14px;align-self:flex-start}
 .sheet[data-collapsed="true"] .sheet-shop{margin-bottom:0}
 
 /* full-size photograph */
