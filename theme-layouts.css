@@ -1,0 +1,250 @@
+/* ============================================================
+   Compositions — each world lays the same DOM out differently.
+   Only placement, ordering and framing change; the markup, routes,
+   keyboard paths and aria relationships are untouched.
+   ============================================================ */
+
+/* ---------- AURORA: cinematic full-bleed, title over the photograph ---------- */
+html[data-theme="aurora"] .feature{display:block;position:relative;min-height:calc(100svh - 200px)}
+html[data-theme="aurora"] .plate{position:absolute;inset:0;display:block}
+html[data-theme="aurora"] .plate-photo{width:100%;height:100%;object-fit:cover;border:0}
+html[data-theme="aurora"] .plate-side{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:clamp(16px,3vw,48px);padding:clamp(20px,4vw,54px);height:auto;background:linear-gradient(to top,rgba(5,10,20,.92) 0,rgba(5,10,20,.55) 46%,transparent 100%);text-align:left;pointer-events:none}
+html[data-theme="aurora"] .plate-side > *{pointer-events:auto}
+html[data-theme="aurora"] .plate-head{max-width:44ch;margin:0;justify-self:start;text-align:left}
+html[data-theme="aurora"] .shop-name{font-weight:300;font-size:clamp(2.2rem,4.6vw,4.6rem);letter-spacing:.005em;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+html[data-theme="aurora"] .plate-meta{justify-content:flex-start;margin-top:14px}
+html[data-theme="aurora"] .plate-action{align-self:flex-start}
+html[data-theme="aurora"] .next-plate{align-self:flex-end;flex-direction:row;gap:12px;padding:10px 18px;border:1px solid rgba(94,242,194,.4);border-radius:999px;background:rgba(7,13,24,.6);backdrop-filter:blur(10px);color:var(--ink)}
+html[data-theme="aurora"] .next-plate-thumb{width:54px;border-radius:999px}
+html[data-theme="aurora"] .next-plate-label{font-size:var(--meta-size)}
+/* the archive gets a cinematic strip: fewer, larger plates */
+html[data-theme="aurora"] .archive-grid .archive-tile{width:auto}
+html[data-theme="aurora"] .archive-caption-wrap{opacity:.6;transition:opacity var(--t-base) ease}
+html[data-theme="aurora"] .archive-tile:hover .archive-caption-wrap{opacity:1}
+html[data-theme="aurora"] .archive-mat img{border-radius:0}
+/* map: the ledger floats over the canvas */
+html[data-theme="aurora"] .map-ledger{position:relative;display:block;border:0}
+html[data-theme="aurora"] .map-area{position:absolute;inset:0}
+html[data-theme="aurora"] .ledger-list{position:absolute;z-index:500;top:16px;left:16px;bottom:16px;width:300px;border:1px solid rgba(94,242,194,.28);border-radius:6px;background:rgba(8,14,26,.72);backdrop-filter:blur(14px);overflow:hidden}
+@media (max-width:600px){
+  html[data-theme="aurora"] .feature{min-height:74svh}
+  html[data-theme="aurora"] .plate{position:relative;inset:auto;height:52svh}
+  html[data-theme="aurora"] .plate-photo{height:100%}
+  html[data-theme="aurora"] .plate-side{position:relative;background:none;padding:20px 4px 0;flex-direction:column;align-items:stretch;gap:16px}
+  html[data-theme="aurora"] .plate-meta{flex-direction:row;flex-wrap:wrap}
+  html[data-theme="aurora"] .next-plate{align-self:stretch;justify-content:center;border-radius:999px}
+  html[data-theme="aurora"] .map-ledger{display:block}
+  html[data-theme="aurora"] .map-area{position:relative;inset:auto;height:56svh}
+  html[data-theme="aurora"] .ledger-list{position:relative;top:auto;left:auto;bottom:auto;width:auto;margin-top:12px;border-radius:6px}
+}
+
+/* ---------- JAPANDI: one centred column, caption beneath the print ---------- */
+html[data-theme="japandi"] .feature{display:block;max-width:760px;margin:0 auto;text-align:center}
+html[data-theme="japandi"] .plate{max-width:100%;margin:0 auto}
+html[data-theme="japandi"] .plate-photo{border-radius:200px 200px 6px 6px}
+html[data-theme="japandi"] .plate-side{display:block;margin-top:clamp(22px,3vw,40px);padding:0;height:auto;text-align:center}
+html[data-theme="japandi"] .plate-head{max-width:40ch;margin:0 auto}
+html[data-theme="japandi"] .shop-name{font-size:clamp(1.9rem,3vw,3rem);line-height:1.15}
+html[data-theme="japandi"] .plate-meta{justify-content:center;margin-top:16px}
+html[data-theme="japandi"] .plate-action{margin-top:18px;border-bottom-color:var(--accent)}
+html[data-theme="japandi"] .next-plate{margin:clamp(24px,4vw,40px) auto 0;border-top:1px solid var(--rule);padding-top:20px;width:100%;max-width:360px}
+html[data-theme="japandi"] .next-plate-thumb{border-radius:999px}
+/* archive: an even print wall, two tall columns of equal plates */
+html[data-theme="japandi"] .archive-bar{border-bottom:0;justify-content:center;gap:0}
+html[data-theme="japandi"] .archive-count{display:none}
+html[data-theme="japandi"] .archive-caption-wrap{text-align:center;padding-top:14px}
+html[data-theme="japandi"] .archive-caption{justify-content:center}
+html[data-theme="japandi"] .archive-tile.is-current .archive-caption-wrap{border-top-width:1px;border-top-color:var(--accent)}
+/* map: the canvas first, the places as a wide strip beneath */
+html[data-theme="japandi"] .map-ledger{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;border-radius:14px}
+html[data-theme="japandi"] .ledger-list{order:2;border-right:0;border-top:1px solid var(--rule);background:var(--paper)}
+html[data-theme="japandi"] .list-body{display:flex;max-height:none}
+html[data-theme="japandi"] .shop-items{display:flex;overflow-x:auto;overflow-y:hidden}
+html[data-theme="japandi"] .place-row{width:238px;flex:none;border-bottom:0;border-right:1px solid var(--rule)}
+html[data-theme="japandi"] .pin-legend{flex-direction:row;flex-wrap:wrap;gap:16px}
+@media (max-width:600px){
+  html[data-theme="japandi"] .plate-photo{border-radius:140px 140px 6px 6px}
+  html[data-theme="japandi"] .map-ledger{grid-template-rows:minmax(0,1fr) auto}
+}
+
+/* ---------- VAPORWAVE: asymmetric split, terminal block on the right ---------- */
+html[data-theme="vaporwave"] .feature{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:clamp(18px,3vw,44px);align-items:start;min-height:calc(100svh - 200px)}
+html[data-theme="vaporwave"] .plate{align-self:start;position:relative;margin:0}
+html[data-theme="vaporwave"] .plate::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(20,9,48,.16) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+html[data-theme="vaporwave"] .plate-side{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(18px,2.6vw,34px);height:auto;padding-top:6px;text-align:left}
+html[data-theme="vaporwave"] .plate-head{max-width:24ch;text-align:left}
+html[data-theme="vaporwave"] .shop-name{font-size:clamp(2.4rem,5vw,4.8rem);line-height:.98;text-transform:uppercase;letter-spacing:.01em}
+html[data-theme="vaporwave"] .plate-meta{justify-content:flex-start;margin-top:20px;border-top:1px solid var(--accent);border-bottom:1px solid var(--accent-deep);padding:10px 0}
+html[data-theme="vaporwave"] .plate-action{font-family:var(--display);letter-spacing:.16em;border:1px solid var(--accent-deep);padding:8px 14px;align-self:flex-start}
+html[data-theme="vaporwave"] .next-plate{margin-top:auto;flex-direction:column;align-items:stretch;gap:8px;padding:14px 16px;border:1px solid var(--accent);background:rgba(29,15,67,.55);color:var(--accent-deep);text-align:left;box-shadow:0 0 26px -10px rgba(255,89,224,.7)}
+html[data-theme="vaporwave"] .next-plate-thumb{width:100%;max-width:180px}
+html[data-theme="vaporwave"] .next-plate-label{letter-spacing:.2em}
+html[data-theme="vaporwave"] .next-plate-no{color:var(--accent)}
+/* archive: a wall of framed plates, captions uppercase below the frame */
+html[data-theme="vaporwave"] .archive-caption{text-transform:uppercase;letter-spacing:.14em}
+html[data-theme="vaporwave"] .archive-tile.is-current .archive-caption-wrap{border-top-color:var(--accent-deep)}
+html[data-theme="vaporwave"] .archive-bar{border-bottom-color:var(--accent)}
+/* map: terminal list at the left, the canvas at the right */
+html[data-theme="vaporwave"] .map-ledger{grid-template-columns:minmax(0,1fr) 300px}
+html[data-theme="vaporwave"] .ledger-list{order:2;border-right:0;border-left:1px solid var(--accent)}
+html[data-theme="vaporwave"] .map-area{order:1}
+html[data-theme="vaporwave"] .place-text strong{text-transform:uppercase;letter-spacing:.04em;font-family:var(--display)}
+@media (max-width:600px){
+  html[data-theme="vaporwave"] .feature{grid-template-columns:1fr;gap:22px;min-height:0}
+  html[data-theme="vaporwave"] .shop-name{font-size:clamp(2rem,8vw,3rem)}
+  html[data-theme="vaporwave"] .next-plate{flex-direction:row;align-items:center}
+  html[data-theme="vaporwave"] .next-plate-thumb{width:64px}
+  html[data-theme="vaporwave"] .ledger-list{order:2;border-left:0;border-top:1px solid var(--accent)}
+}
+
+/* ---------- BENTO: everything is its own tile on a board ---------- */
+html[data-theme="bento"] .feature{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:12px;min-height:0}
+html[data-theme="bento"] .plate{grid-column:1 / span 2;grid-row:1 / span 2;display:flex;align-items:center;justify-content:center;align-self:stretch;min-height:clamp(260px,46vh,520px)}
+html[data-theme="bento"] .plate-photo{height:100%;object-fit:contain;border-radius:12px}
+/* the right column is not one tall box: it is separate compartments, as a bento box is */
+html[data-theme="bento"] .plate-side{grid-column:3;grid-row:1;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;align-self:start;padding:0;background:none;border:0;box-shadow:none}
+html[data-theme="bento"] .plate-side > .plate-head{background:var(--paper);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);padding:18px;flex:0 0 auto;display:block}
+html[data-theme="bento"] .plate-head{justify-self:stretch;text-align:left;max-width:none}
+html[data-theme="bento"] .shop-name{font-size:clamp(1.5rem,2.2vw,2.2rem);line-height:1.1}
+html[data-theme="bento"] .plate-meta{justify-content:flex-start;flex-direction:column;gap:4px;margin-top:12px;line-height:1.4}
+html[data-theme="bento"] .plate-rest::before{content:none}
+html[data-theme="bento"] .plate-action{margin-top:14px;border-bottom:0;background:var(--surface);border-radius:10px;padding:8px 12px;color:var(--accent)}
+html[data-theme="bento"] .next-plate{margin:0;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;background:var(--paper);border:1px solid var(--rule);border-radius:12px;box-shadow:var(--shadow);padding:10px;text-align:left;width:100%}
+html[data-theme="bento"] .next-plate-thumb{width:48px;border-radius:8px}
+html[data-theme="bento"] .next-plate-label{font-size:var(--meta-size)}
+html[data-theme="bento"] .next-plate-no{font-size:var(--meta-size)}
+/* a second board row: what the plate is, in its own small tiles */
+html[data-theme="bento"] .dish-stamps{grid-column:1;grid-row:3}
+/* archive: a real bento grid — fixed cells, tiles spanning two at wide sizes */
+html[data-theme="bento"] .archive-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:12px;align-items:start}
+html[data-theme="bento"] .archive-grid[data-mode="grid"]{grid-auto-flow:dense}
+html[data-theme="bento"] .archive-grid[data-mode="grid"] .archive-tile{position:relative;inset:auto;width:auto!important;transform:none!important}
+/* Some cells span two columns, but the photograph inside never loses its own ratio. */
+html[data-theme="bento"] .archive-grid[data-mode="grid"] .archive-tile:nth-child(7n+1){grid-column:span 2}
+html[data-theme="bento"] .archive-grid[data-mode="grid"] .archive-tile:nth-child(11n+4){grid-column:span 2}
+html[data-theme="bento"] .archive-mat img{border-radius:8px}
+/* map: two tiles, canvas and list, on the same board */
+html[data-theme="bento"] .map-ledger{grid-template-columns:320px minmax(0,1fr);gap:12px;border:0;background:none;height:auto;align-items:stretch}
+html[data-theme="bento"] .ledger-list{border:1px solid var(--rule);border-radius:18px;overflow:hidden;height:clamp(500px,calc(100vh - var(--map-offset,250px)),900px);box-shadow:var(--shadow)}
+html[data-theme="bento"] .map-area{border:1px solid var(--rule);border-radius:18px;overflow:hidden;height:clamp(500px,calc(100vh - var(--map-offset,250px)),900px);box-shadow:var(--shadow)}
+@media (max-width:900px){
+  html[data-theme="bento"] .feature{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-theme="bento"] .plate{grid-column:1 / span 2;grid-row:1}
+  html[data-theme="bento"] .plate-side{grid-column:1 / span 2;grid-row:2}
+  html[data-theme="bento"] .archive-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  html[data-theme="bento"] .feature{grid-template-columns:1fr}
+  html[data-theme="bento"] .plate{grid-column:1;grid-row:1;min-height:0}
+  html[data-theme="bento"] .plate-photo{height:auto}
+  html[data-theme="bento"] .plate-side{grid-column:1;grid-row:2;padding:0}
+  html[data-theme="bento"] .plate-side > .plate-head{padding:16px}
+  html[data-theme="bento"] .plate-meta{flex-direction:row;flex-wrap:wrap}
+  html[data-theme="bento"] .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-theme="bento"] .archive-grid[data-mode="grid"] .archive-tile:nth-child(7n+1),
+  html[data-theme="bento"] .archive-grid[data-mode="grid"] .archive-tile:nth-child(11n+4){grid-column:span 1}
+  html[data-theme="bento"] .map-ledger{grid-template-columns:1fr;height:auto}
+  html[data-theme="bento"] .ledger-list,
+  html[data-theme="bento"] .map-area{height:auto}
+  html[data-theme="bento"] .map-area{height:56svh}
+}
+
+/* ---------- KAWAII: a stacked card, badge on the corner ---------- */
+html[data-theme="kawaii"] .feature{display:block;max-width:720px;margin:0 auto}
+html[data-theme="kawaii"] .plate{position:relative;margin:0 auto}
+html[data-theme="kawaii"] .plate-photo{border-radius:18px}
+html[data-theme="kawaii"] .plate::before{content:"";position:absolute;left:-10px;top:-10px;width:54px;height:54px;border-radius:999px;background:var(--accent);z-index:2}
+html[data-theme="kawaii"] .plate::after{content:"PLATE";position:absolute;left:-9px;top:6px;width:52px;z-index:3;color:#fff;font-family:var(--label);font-size:var(--meta-size);font-weight:700;letter-spacing:.06em;text-align:center;transform:rotate(-14deg)}
+html[data-theme="kawaii"] .plate-side{display:block;margin-top:18px;padding:22px;height:auto;text-align:center}
+html[data-theme="kawaii"] .plate-head{max-width:none;margin:0 auto}
+html[data-theme="kawaii"] .shop-name{font-size:clamp(1.8rem,3.6vw,2.8rem);line-height:1.2}
+html[data-theme="kawaii"] .plate-meta{justify-content:center;margin-top:14px}
+html[data-theme="kawaii"] .plate-action{margin-top:16px;border-bottom:0;background:#ffe9f1;border-radius:999px;padding:8px 16px}
+html[data-theme="kawaii"] .next-plate{margin:22px auto 0;flex-direction:row;justify-content:center;gap:14px;background:#ffe9f1;border-radius:999px;padding:10px 20px;width:auto;min-height:56px}
+html[data-theme="kawaii"] .next-plate-thumb{width:44px;border-radius:999px;overflow:hidden;border:2px solid #fff}
+html[data-theme="kawaii"] .next-plate-label{color:#8a1246}
+/* archive: a set of cards, two columns, alternating tilt */
+html[data-theme="kawaii"] .archive-grid[data-mode="grid"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+html[data-theme="kawaii"] .archive-grid[data-mode="grid"] .archive-tile{position:relative;inset:auto;width:auto!important;transform:none!important}
+html[data-theme="kawaii"] .archive-grid[data-mode="grid"] .archive-tile:nth-child(3n+1){transform:rotate(-1.4deg)!important}
+html[data-theme="kawaii"] .archive-grid[data-mode="grid"] .archive-tile:nth-child(3n+3){transform:rotate(1.2deg)!important}
+html[data-theme="kawaii"] .archive-grid[data-mode="grid"] .archive-tile:hover{transform:translateY(-4px) rotate(0)!important}
+html[data-theme="kawaii"] .archive-mat img{border-radius:14px}
+/* map: pills above the canvas, canvas below */
+html[data-theme="kawaii"] .map-ledger{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);border-radius:26px}
+html[data-theme="kawaii"] .ledger-list{order:1;border-right:0;border-bottom:1px solid var(--rule);background:#ffeff5}
+html[data-theme="kawaii"] .map-area{order:2}
+html[data-theme="kawaii"] .shop-items{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:0 12px 12px}
+html[data-theme="kawaii"] .place-row{width:auto;flex:none;border:2px solid var(--rule);border-radius:999px;padding:8px 14px;min-height:48px;background:#fff;height:auto}
+html[data-theme="kawaii"] .place-row.is-active{background:#fff0f5;border-color:var(--accent)}
+html[data-theme="kawaii"] .place-row.is-active::after{display:none}
+html[data-theme="kawaii"] .place-thumb,.place-blank{width:34px;height:34px;border-radius:999px}
+html[data-theme="kawaii"] .place-text small{display:none}
+html[data-theme="kawaii"] .pin-legend{flex-direction:row;flex-wrap:wrap;gap:14px;padding:12px 16px}
+@media (max-width:600px){
+  html[data-theme="kawaii"] .archive-grid[data-mode="grid"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-theme="kawaii"] .map-ledger{grid-template-rows:auto 56svh}
+}
+
+/* ---------- SCRAPBOOK: a polaroid on the page, a taped index card beside it ---------- */
+html[data-theme="scrapbook"] .feature{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:clamp(20px,3.4vw,54px);align-items:start;min-height:0}
+html[data-theme="scrapbook"] .plate{margin:0;padding:16px 16px 54px;transform:rotate(-1.2deg);background:#fffdf7}
+html[data-theme="scrapbook"] .plate-photo{filter:contrast(1.02) saturate(.98)}
+html[data-theme="scrapbook"] .plate::after{top:-12px;left:50%;margin-left:-52px;width:104px;height:28px}
+html[data-theme="scrapbook"] .plate-side{display:block;margin-top:clamp(14px,2vw,28px);padding:clamp(18px,2.4vw,30px);text-align:left;transform:rotate(1.4deg);background:#fdfaf3;border:1px solid var(--rule);box-shadow:var(--shadow);position:relative}
+html[data-theme="scrapbook"] .plate-side::before{content:"";position:absolute;top:-9px;right:24px;width:62px;height:20px;background:linear-gradient(180deg,rgba(214,198,148,.8),rgba(198,180,128,.65));transform:rotate(4deg)}
+html[data-theme="scrapbook"] .plate-head{max-width:none;justify-self:start;text-align:left}
+html[data-theme="scrapbook"] .shop-name{font-size:clamp(1.7rem,3vw,2.6rem)}
+html[data-theme="scrapbook"] .plate-meta{justify-content:flex-start;flex-direction:column;gap:3px;line-height:1.5}
+html[data-theme="scrapbook"] .plate-rest::before{content:none}
+html[data-theme="scrapbook"] .plate-action{align-self:flex-start;margin-top:14px}
+html[data-theme="scrapbook"] .next-plate{margin-top:18px;flex-direction:row;align-items:center;gap:12px;border:1px dashed var(--rule-strong);width:100%;justify-content:flex-start;text-align:left;padding:10px}
+html[data-theme="scrapbook"] .next-plate-thumb{width:56px;flex:none}
+/* archive: a pinboard of taped prints in a loose grid */
+html[data-theme="scrapbook"] .archive-grid[data-mode="grid"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+html[data-theme="scrapbook"] .archive-grid[data-mode="grid"] .archive-tile{position:relative;inset:auto;width:auto!important;transform:none!important}
+html[data-theme="scrapbook"] .archive-grid[data-mode="grid"] .archive-tile:nth-child(3n+1){transform:rotate(-1.6deg)!important}
+html[data-theme="scrapbook"] .archive-grid[data-mode="grid"] .archive-tile:nth-child(3n+2){transform:rotate(.8deg)!important}
+html[data-theme="scrapbook"] .archive-grid[data-mode="grid"] .archive-tile:nth-child(3n+3){transform:rotate(-.6deg)!important}
+html[data-theme="scrapbook"] .archive-grid[data-mode="grid"] .archive-tile:hover{transform:rotate(0) translateY(-3px)!important}
+html[data-theme="scrapbook"] .archive-tile::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-26px;width:52px;height:16px;background:linear-gradient(180deg,rgba(214,198,148,.85),rgba(198,180,128,.7));transform:rotate(-2deg)}
+html[data-theme="scrapbook"] .archive-tile{padding-bottom:14px}
+html[data-theme="scrapbook"] .archive-shop{font-family:'Plex Thai',Arial,sans-serif;font-size:.875rem;letter-spacing:var(--track-meta)}
+/* map: a paper sheet with a taped corner */
+html[data-theme="scrapbook"] .map-ledger{grid-template-columns:minmax(0,1fr) 290px;transform:rotate(-.4deg)}
+html[data-theme="scrapbook"] .ledger-list{order:2;border-right:0;border-left:1px dashed var(--rule-strong)}
+html[data-theme="scrapbook"] .map-area{order:1}
+html[data-theme="scrapbook"] .pin-legend{flex-direction:row;flex-wrap:wrap;gap:14px}
+@media (max-width:900px){
+  html[data-theme="scrapbook"] .feature{grid-template-columns:1fr;gap:20px}
+  html[data-theme="scrapbook"] .plate{padding:12px 12px 40px}
+  html[data-theme="scrapbook"] .archive-grid[data-mode="grid"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+}
+@media (max-width:600px){
+  html[data-theme="scrapbook"] .ledger-list{order:2;border-left:0;border-top:1px dashed var(--rule-strong)}
+}
+
+/* ---------- GLASS: the frosted panel overlaps the photograph ---------- */
+html[data-theme="glass"] .feature{display:block;position:relative;min-height:calc(100svh - 200px)}
+html[data-theme="glass"] .plate{position:relative;inset:auto;margin:0;display:block}
+html[data-theme="glass"] .plate-photo{width:100%;height:calc(100svh - 250px);object-fit:cover;border-radius:18px}
+html[data-theme="glass"] .plate-side{position:absolute;right:clamp(16px,4vw,64px);bottom:clamp(16px,3vw,44px);width:min(400px,42%);display:block;padding:clamp(18px,2.4vw,32px);text-align:left;margin:0;height:auto;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.85);border-radius:18px;box-shadow:0 24px 60px -30px rgba(46,54,120,.55);backdrop-filter:blur(18px) saturate(1.15)}
+html[data-theme="glass"] .plate-head{max-width:none;justify-self:start;text-align:left}
+html[data-theme="glass"] .shop-name{font-size:clamp(1.6rem,2.6vw,2.4rem);line-height:1.15}
+html[data-theme="glass"] .plate-meta{justify-content:flex-start;margin-top:12px}
+html[data-theme="glass"] .plate-action{align-self:flex-start;margin-top:12px}
+html[data-theme="glass"] .next-plate{margin-top:16px;flex-direction:row;align-items:center;gap:12px;justify-content:flex-start;width:100%;text-align:left;background:rgba(255,255,255,.5);border-radius:12px;padding:8px 10px}
+html[data-theme="glass"] .next-plate-thumb{width:52px;flex:none}
+/* archive: floating cards, wider on desktop */
+html[data-theme="glass"] .archive-caption-wrap{padding:12px 2px 2px;opacity:.85}
+/* map: the panel floats over the canvas on the right */
+html[data-theme="glass"] .map-ledger{position:relative;display:block;border:0;background:none}
+html[data-theme="glass"] .map-area{position:absolute;inset:0;border-radius:18px;overflow:hidden}
+html[data-theme="glass"] .ledger-list{position:absolute;z-index:500;top:16px;right:16px;bottom:16px;width:300px;border:1px solid rgba(255,255,255,.85);border-radius:18px;background:rgba(255,255,255,.62);backdrop-filter:blur(20px) saturate(1.2);box-shadow:0 24px 60px -34px rgba(46,54,120,.6);overflow:hidden}
+@media (max-width:600px){
+  html[data-theme="glass"] .plate-photo{height:52svh}
+  html[data-theme="glass"] .plate-side{position:relative;right:auto;bottom:auto;width:auto;margin:-40px 10px 0;z-index:2}
+  html[data-theme="glass"] .map-ledger{display:block}
+  html[data-theme="glass"] .map-area{position:relative;inset:auto;height:52svh}
+  html[data-theme="glass"] .ledger-list{position:relative;top:auto;right:auto;bottom:auto;width:auto;margin-top:12px}
+}

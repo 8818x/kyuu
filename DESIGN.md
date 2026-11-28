@@ -279,6 +279,37 @@ route, the data file, or a photograph's aspect ratio.
 
 Theme detail, including the token table, lives in `docs/themes.md`.
 
+## Theme compositions
+
+Themes are not recolourings: each world composes the same markup differently. Only placement,
+ordering and framing change — the DOM, routes, focus order and aria relationships are identical,
+so every keyboard path and the View Transitions plate flight keep working.
+
+| Theme | Diary | Archive | Map |
+|---|---|---|---|
+| Paper | 70/30 split: photograph left, notes right | masonry, 4 columns | list beside the map |
+| Aurora | full-bleed photography; title and next plate over a bottom scrim | masonry | floating ledger over the canvas |
+| Japandi | one centred column; caption beneath an arch-cropped print | masonry, centred captions | canvas on top, places as a wide strip |
+| Vaporwave | 58/42 split; oversized uppercase title, terminal panel right | masonry | canvas first, list panel at the right |
+| Bento | photo tile spanning two columns, notes as separate compartments | uniform grid, some cells span two | two separate tiles, list and map |
+| Kawaii | stacked card, round plate stamp on the corner | card grid with alternating tilt | pill row above the canvas |
+| Scrapbook | polaroid print left, taped index card right | pinboard grid of taped prints | canvas first, taped sheet at the right |
+| Glass | full-bleed photo with the frosted panel overlapping its corner | masonry | floating panel over the canvas |
+
+### Rules that hold in every composition
+
+- The markup does not branch per theme. `app.js` builds one DOM; the composition is CSS.
+- A photograph is never cropped to tidy a layout, in any theme, except Aurora's deliberate
+  full-bleed cover where the margin is the effect and the whole plate is still reachable in
+  the archive.
+- Every composition collapses to a single column at 600 px, and the plate always precedes its
+  caption in reading order.
+- The archive switches between masonry (a JS pass places tiles in the shortest column) and a
+  CSS grid per theme; switching theme re-lays it out if that view is on screen.
+- Controls keep the same minimums and the same focus rings in every world.
+
+Detail lives in `theme-layouts.css` and `docs/themes.md`.
+
 ## Do's and Don'ts
 
 ### Do

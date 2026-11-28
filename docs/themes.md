@@ -20,6 +20,30 @@ the base look. `paper` is the base itself; the other seven set `data-theme` on `
 | `scrapbook` | `#efe6d4` | `#a8322a` | Sriracha | Kraft paper with grain, taped and tilted photo sheets, dashed rules, hand-set headings. |
 | `glass` | `#edf1ff` | `#4b47d6` | Mitr | A blurred colour field behind frosted panels, a translucent masthead, soft depth. |
 
+## Compositions
+
+`theme-layouts.css` gives each world its own page composition; `themes.css` handles surface and
+decor. Same markup, same routes, same keyboard order.
+
+| Theme | Diary | Archive | Map |
+|---|---|---|---|
+| `paper` | 70/30 split | masonry, 4 cols | list beside map |
+| `aurora` | full-bleed photo, title over a scrim | masonry | ledger floats over canvas |
+| `japandi` | centred column, arch print | masonry | canvas above, places as a strip |
+| `vaporwave` | 58/42, oversized title | masonry | canvas first, list at right |
+| `bento` | photo spans 2 cols, notes in compartments | uniform grid, some cells span 2 | list and map as two tiles |
+| `kawaii` | stacked card with a plate stamp | card grid, alternating tilt | pill row above canvas |
+| `scrapbook` | polaroid print + taped index card | pinboard grid of taped prints | canvas first, taped sheet right |
+| `glass` | full-bleed photo, panel overlaps it | masonry | floating panel over canvas |
+
+The archive has two layout engines: the JS masonry pass (shortest column, absolute placement)
+and a plain CSS grid. `archiveMode()` in `app.js` returns `"grid"` for bento, kawaii and
+scrapbook, and `layoutArchive()` skips absolute placement for those so CSS owns the cells.
+Switching theme while the archive is on screen re-runs the layout.
+
+Every composition collapses to one column at 600 px, and no theme crops a photograph to tidy a
+grid — the one exception is Aurora's deliberate full-bleed cover.
+
 ## Rules that hold in every theme
 
 - **Same token contract.** Every theme defines `--ground`, `--paper`, `--surface`, `--ink`,
@@ -37,7 +61,8 @@ the base look. `paper` is the base itself; the other seven set `data-theme` on `
 
 ## Where the code lives
 
-- `themes.css` — the whole theme layer, loaded after `styles.css`.
+- `themes.css` — surface, colour, type and decoration per theme, loaded after `styles.css`.
+- `theme-layouts.css` — the per-theme page compositions, loaded after `themes.css`.
 - `index.html` — the pre-paint theme script and the picker in the masthead.
 - `app.js` — `THEMES`, `savedTheme`, `applyTheme`; switching also closes an open sheet or popup
   so a stale palette cannot survive on a Leaflet overlay.

@@ -557,6 +557,14 @@ function archiveBatchSize() {
 let archiveObserver = null;
 let archiveLayoutFrame = 0;
 
+/* Some worlds read as a board rather than a masonry wall: bento, kawaii and scrapbook
+   lay the same tiles out as a uniform grid, and only those themes ask for it. */
+const GRID_ARCHIVE_THEMES = ["bento", "kawaii", "scrapbook"];
+
+function archiveMode() {
+  return GRID_ARCHIVE_THEMES.includes(currentTheme()) ? "grid" : "masonry";
+}
+
 function archiveColumnCount() {
   const w = archiveGrid.clientWidth;
   if (w >= 980) return 4;
@@ -581,6 +589,18 @@ function layoutArchive() {
     archiveGrid.style.height = "";
     return;
   }
+  const mode = archiveMode();
+  if (mode !== "masonry") {
+    // CSS grid owns placement; drop the absolute positioning the masonry pass would set.
+    archiveGrid.dataset.mode = mode;
+    for (const tile of tiles) {
+      tile.style.width = "";
+      tile.style.transform = "";
+    }
+    archiveGrid.style.height = "";
+    return;
+  }
+  archiveGrid.dataset.mode = mode;
   const cols = archiveColumnCount();
   const { x: gapX, y: gapY } = archiveGaps();
   const width = archiveGrid.clientWidth;
@@ -1448,6 +1468,9 @@ function applyTheme(name) {
   closeSheet();
   if (map) map.closePopup();
   if (map) installBasemap();
+  // The archive is laid out per world (masonry in some themes, a grid in others), so it
+  // has to be re-laid-out when the theme changes while that view is on screen.
+  if (archivePanel && !archivePanel.hidden) queueArchiveLayout();
 }
 
 if (themePicker) {
