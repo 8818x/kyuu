@@ -1,6 +1,39 @@
 ---
 name: Kyuu
 description: Paper Editorial — a warm newsprint page with black ink and one red rule, built around photographs of food.
+themes:
+  paper:
+    ground: "#f7f5ef"
+    accent: "#bf2f1e"
+    display: "Taviraj, Georgia, serif"
+  aurora:
+    ground: "#070d18"
+    accent: "#5ef2c2"
+    display: "Kanit, Georgia, sans-serif"
+  japandi:
+    ground: "#efeae0"
+    accent: "#9a5236"
+    display: "Taviraj, Georgia, serif"
+  vaporwave:
+    ground: "#140930"
+    accent: "#ff59e0"
+    display: "'Chakra Petch', Impact, sans-serif"
+  bento:
+    ground: "#eef1f5"
+    accent: "#175a8a"
+    display: "Kanit, Georgia, sans-serif"
+  kawaii:
+    ground: "#fff5f8"
+    accent: "#c2185b"
+    display: "Mali, 'Plex Thai', sans-serif"
+  scrapbook:
+    ground: "#efe6d4"
+    accent: "#a8322a"
+    display: "Sriracha, 'Plex Thai', cursive"
+  glass:
+    ground: "#edf1ff"
+    accent: "#4b47d6"
+    display: "Mitr, 'Plex Thai', sans-serif"
 colors:
   ground: "#f7f5ef"
   paper: "#ffffff"
@@ -31,6 +64,39 @@ typography:
     fontSize: "0.75rem"
     lineHeight: 1.5
     letterSpacing: "0.10em"
+
+  theme-display-faces:
+    kanit:
+      fontFamily: "Kanit, Georgia, sans-serif"
+      fontWeight: 300
+      fontSize: "clamp(2.1rem, 3.4vw, 3.5rem)"
+      lineHeight: 1.06
+    chakra-petch:
+      fontFamily: "'Chakra Petch', Impact, sans-serif"
+      fontWeight: 700
+      fontSize: "clamp(2.1rem, 3.4vw, 3.5rem)"
+      lineHeight: 1.06
+    mitr:
+      fontFamily: "Mitr, 'Plex Thai', sans-serif"
+      fontWeight: 500
+      fontSize: "clamp(2.1rem, 3.4vw, 3.5rem)"
+      lineHeight: 1.06
+    mali:
+      fontFamily: "Mali, 'Plex Thai', sans-serif"
+      fontWeight: 400
+      fontSize: "clamp(2.1rem, 3.4vw, 3.5rem)"
+      lineHeight: 1.06
+    sriracha:
+      fontFamily: "Sriracha, 'Plex Thai', cursive"
+      fontWeight: 400
+      fontSize: "1.9rem"
+      lineHeight: 1.06
+  theme-body-face:
+    plex-thai:
+      fontFamily: "'Plex Thai', Arial, sans-serif"
+      fontWeight: 400
+      fontSize: "1rem"
+      lineHeight: 1.8
   tracking-tiers:
     wide: "0.16em"
     label: "0.10em"
@@ -172,6 +238,46 @@ Wordmark plus three tabs. Focus ring: 2 px vermilion, 3 px offset; archive tiles
 Three durations only: `0.18s` for hover and colour, `0.3s` for sheet and disclosure, `0.5s` for entering content and image scale, all on `cubic-bezier(.2,.8,.2,1)`.
 
 Cross-view transitions use the View Transitions API: the tapped archive tile and the diary photograph share `view-transition-name: plate-flight` over 420 ms, and returning restores the archive's scroll position. Everything above is disabled under `prefers-reduced-motion: reduce`.
+
+## Themes
+
+Seven additional worlds can be switched on top of Paper Editorial from the masthead picker;
+`paper` is the base above and stays the default. A theme redeclares the token contract and
+adds the structural move that makes it legible; it never forks `styles.css`, never changes a
+route, the data file, or a photograph's aspect ratio.
+
+- **Aurora** — `#070d18` ground, `#5ef2c2` accent, Kanit 300. Three blurred bands and a star
+  field drift behind a translucent dark page; photographs carry a mint glow. Uses the dark
+  Esri canvas with labels on a reference layer.
+- **Japandi** — `#efeae0` ground, `#9a5236` accent, Taviraj. Warm neutral paper, an organic
+  blob behind the page, the diary photograph arch-cropped on a soft raised panel.
+- **Vaporwave** — `#140930` ground, `#ff59e0` accent, Chakra Petch 700. A perspective neon grid
+  at the horizon, chrome-edged wordmark with chromatic fringes, magenta/cyan type. Dark canvas.
+- **Bento** — `#eef1f5` ground, `#175a8a` accent, Kanit 600. Every element is its own rounded,
+  separately shadowed tile; the diary is a photograph tile and a notes tile on a board.
+- **Kawaii** — `#fff5f8` ground, `#c2185b` accent, Mali. Pill tabs and filters, dashed pink
+  paper edges, bubblegum drop shadows.
+- **Scrapbook** — `#efe6d4` ground, `#a8322a` accent, Sriracha. Kraft paper with grain, taped
+  and tilted photo sheets, dashed rules, hand-set headings.
+- **Glass** — `#edf1ff` ground, `#4b47d6` accent, Mitr. A blurred colour field behind frosted
+  panels and a translucent masthead.
+
+### Rules that hold in every theme
+
+- Same token contract: `--ground`, `--paper`, `--surface`, `--ink`, `--secondary`, `--accent`,
+  `--accent-deep`, `--rule`, `--rule-strong`, `--photo-well`, `--error`, `--display`, `--body`,
+  `--label`, `--radius`, `--shadow`.
+- Every display face carries Thai glyphs, self-hosted as latin and thai subsets. No theme may
+  let a shop name fall back to a different family than its Latin.
+- Contrast is measured on the real surface: body and labels ≥ 4.5:1, display ≥ 3:1. Verified in
+  all eight worlds at 390 px and 1280 px.
+- The photograph may gain a radius, a mount or a frame; it may never be cropped for tidiness.
+- Controls stay ≥ 44 px with a visible focus ring; `prefers-reduced-motion` still disables every
+  transition, including the aurora and glass drifts.
+- Panel treatments (borders, radii, padding around `.plate` and `.plate-side`) exist only above
+  600 px, where the diary is two columns; below that the same content stacks without nesting.
+
+Theme detail, including the token table, lives in `docs/themes.md`.
 
 ## Do's and Don'ts
 
