@@ -93,6 +93,38 @@ function thumbSrc(entry) {
   return entry.thumb || displaySrc(entry);
 }
 
+/** The AVIF sibling add_entry.py writes next to every WebP; "" when the name is not a .webp. */
+function avifSrc(webp) {
+  return /\.webp$/i.test(webp || "") ? webp.replace(/\.webp$/i, ".avif") : "";
+}
+
+/**
+ * Return the node to append for a plate photo. For .webp paths that is a <picture> whose
+ * <source type="image/avif"> the browser uses only when it supports AVIF, with the WebP left
+ * as the img fallback; anything else is appended as the bare img. CSS gives picture
+ * display:contents so the existing img rules still lay it out.
+ */
+function photoNode(img, webpPath) {
+  const avif = avifSrc(webpPath);
+  img.src = webpPath;
+  if (!avif) return img;
+  const pic = document.createElement("picture");
+  const source = document.createElement("source");
+  source.type = "image/avif";
+  source.srcset = avif;
+  pic.append(source, img);
+  return pic;
+}
+
+/** Swap the picture's AVIF candidate too, so a later src change still prefers AVIF. */
+function swapPhoto(img, webpPath) {
+  const pic = img.parentElement && img.parentElement.tagName === "PICTURE" ? img.parentElement : null;
+  const source = pic ? pic.querySelector("source") : null;
+  if (source) source.srcset = avifSrc(webpPath) || webpPath;
+  img.src = webpPath;
+  return pic || img;
+}
+
 function noteText(entry) {
   const raw = entry && entry.note;
   return typeof raw === "string" ? raw.trim() : "";
@@ -282,7 +314,6 @@ function makeFeatured(item, list, isEntering) {
   if (photos.length) {
     const img = document.createElement("img");
     img.className = "plate-photo";
-    img.src = displaySrc(entry);
     img.alt = entry.shop ? "Photograph from " + entry.shop : "";
     img.loading = "eager";
     img.decoding = "async";
@@ -290,7 +321,7 @@ function makeFeatured(item, list, isEntering) {
       media.classList.add("is-missing");
       img.hidden = true;
     };
-    media.appendChild(img);
+    media.appendChild(photoNode(img, displaySrc(entry)));
   } else {
     media.classList.add("is-missing");
   }
@@ -364,13 +395,12 @@ function makeNextPlate(list, item) {
   thumb.className = "next-plate-thumb";
   if (photosOf(next.entry).length) {
     const img = document.createElement("img");
-    img.src = thumbSrc(next.entry);
     img.alt = "";
     img.loading = "lazy";
     img.decoding = "async";
     img.draggable = false;
     img.onerror = () => { img.hidden = true; };
-    thumb.appendChild(img);
+    thumb.appendChild(photoNode(img, thumbSrc(next.entry)));
   }
   const label = document.createElement("span");
   label.className = "next-plate-label";
@@ -466,7 +496,6 @@ function makeArchiveTile(item) {
   const mat = document.createElement("span");
   mat.className = "archive-mat";
   const img = document.createElement("img");
-  img.src = thumbSrc(entry);
   img.alt = "";
   img.loading = "lazy";
   img.decoding = "async";
@@ -474,7 +503,7 @@ function makeArchiveTile(item) {
   img.width = 400;
   img.height = 267;
   img.onerror = () => { img.hidden = true; };
-  mat.appendChild(img);
+  mat.appendChild(photoNode(img, thumbSrc(entry)));
 
   const caption = document.createElement("span");
   caption.className = "archive-caption";
@@ -496,15 +525,21 @@ function makeArchiveTile(item) {
   tile.setAttribute("aria-label",
     "Plate " + plateNumber(entry) + ", " + (entry.shop || "untitled") + (entry.date ? ", " + formatDate(entry.date) : ""));
   tile.addEventListener("click", (e) => openPlateFromArchive(id, tile, e.detail === 0));
-  tile.addEventListener("pointerenter", () => preloadDisplay(entry), { once: true });
-  tile.addEventListener("focus", () => preloadDisplay(entry), { once: true });
+  tile.addEventListener("pointerenter", () => preloadDisplay(entry, mat.querySelector("img")), { once: true });
+  tile.addEventListener("focus", () => preloadDisplay(entry, mat.querySelector("img")), { once: true });
   return tile;
 }
 
 const preloaded = new Set();
 
-function preloadDisplay(entry) {
-  const src = displaySrc(entry);
+/**
+ * Warm the display image for a tile the pointer is over. The tile's own currentSrc tells us
+ * which format this browser actually picked, so an AVIF browser preloads AVIF rather than
+ * paying for a WebP it will never draw.
+ */
+function preloadDisplay(entry, thumb) {
+  const webp = displaySrc(entry);
+  const src = thumb && /\.avif$/i.test(thumb.currentSrc || "") ? (avifSrc(webp) || webp) : webp;
   if (!src || preloaded.has(src)) return;
   const img = new Image();
   img.decoding = "async";
@@ -632,9 +667,10 @@ function openPlateFromArchive(id, tile, fromKeyboard = false) {
   renderedPlateId = id;
 
   const item = diaryList().find((x) => entryId(x.entry, x.index) === id);
-  const sharp = item ? displaySrc(item.entry) : "";
   const img = tile.querySelector("img");
-  if (img && sharp && preloaded.has(sharp)) img.src = sharp;
+  const avifWarm = img && /\.avif$/i.test(img.currentSrc || "") && item && avifSrc(displaySrc(item.entry));
+  const warmSrc = avifWarm || (item ? displaySrc(item.entry) : "");
+  if (img && item && preloaded.has(warmSrc)) swapPhoto(img, displaySrc(item.entry));
 
   const land = () => {
     goRoute("#/diary");
@@ -822,11 +858,10 @@ function makePlaceRow(group) {
   if (photos.length) {
     const img = document.createElement("img");
     img.className = "place-thumb";
-    img.src = thumbSrc(latest);
     img.alt = "";
     img.loading = "lazy";
     img.onerror = () => { img.hidden = true; };
-    btn.appendChild(img);
+    btn.appendChild(photoNode(img, thumbSrc(latest)));
   } else {
     const blank = document.createElement("span");
     blank.className = "place-blank";

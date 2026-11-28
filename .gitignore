@@ -1,3 +1,6 @@
 node_modules/
 .playwright-mcp/
 /[0-9]*.jpg
+images/*.jpg
+scripts/__pycache__/
+*.pyc

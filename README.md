@@ -16,9 +16,9 @@ Example:
 python scripts/add_entry.py images/IMG_20260501_120000.jpg "ร้านตัวอย่าง" Roti "13.75,100.50" --note "อร่อย"
 ```
 
-- `<image>` is copied into `images/` if needed; the original stays on disk but is not published.
+- `<image>` is copied into `images/` if needed. The JPG original stays on disk for the owner's archive but is ignored by git, so it is never pushed and never served by Pages.
 - Date is read from the photo's EXIF (or its `IMG_YYYYMMDD_…` name); use `--date` to override.
-- EXIF is stripped from the stored original, and a 1200px `*-display.webp` is generated.
+- EXIF is stripped from the stored original, and two derivatives are generated per plate: a 1200px 3:2 `*-display` and a 400px `*-thumb`, each as both WebP and AVIF. The page offers AVIF first and falls back to WebP.
 - `<type>` can be any key (`PadThaiHoiTod`, `Roti`, `ALaCarte`, `KhaoKhaMu`, or a new one). A new key is registered in `app.js` automatically; pass `--label` for its display name.
 - `<maps>` accepts either `lat,lng` or a full Google Maps URL containing `@lat,lng`.
 - Add `--dry-run` to preview without writing.
@@ -39,8 +39,9 @@ GitHub Pages updates in about a minute.
 - `styles.css` — the whole visual system, hand-authored plain CSS
 - `app.js` — rendering, routing, map, and interactions
 - `data/entries.js` — the entry list (normally written by `scripts/add_entry.py`)
-- `scripts/add_entry.py` — one-command helper: date, metadata, 1200px display image, 400px thumbnail, entry, cache version
+- `scripts/add_entry.py` — one-command helper: date, metadata, 1200px display and 400px thumb (WebP + AVIF each), entry, cache version
 - `fonts/` — self-hosted Taviraj and Noto Sans Thai, each with Latin and Thai subsets
+- `images/` — the published plates. Only the WebP and AVIF derivatives are tracked; `images/*.jpg` originals stay local and are git-ignored.
 
 ## Look and behaviour
 

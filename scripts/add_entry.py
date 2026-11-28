@@ -127,7 +127,7 @@ def dims(path):
     return int(s["width"]), int(s["height"])
 
 
-def make_display(src, dst):
+def make_display(src, dst, codec="webp"):
     w, h = dims(src)
     if w * 2 >= h * 3:
         cw, ch = h * 3 // 2, h
@@ -138,15 +138,29 @@ def make_display(src, dst):
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
         "-vf", f"crop={cw}:{ch}:{x}:{y},scale=1200:800",
-        "-q:v", "82", str(dst)
+        *encode(codec, "82", AVIF_DISPLAY_CRF),
+        str(dst)
     ], check=True)
 
 
-def make_thumb(src, dst):
+def make_thumb(src, dst, codec="webp"):
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
-        "-vf", "scale=400:-2", "-q:v", "76", str(dst)
+        "-vf", "scale=400:-2", *encode(codec, "76", AVIF_THUMB_CRF), str(dst)
     ], check=True)
+
+
+# At 1200px AVIF beats WebP by ~34%. At 400px the same CRF is actually larger than WebP,
+# so the thumbnail needs a coarser one: CRF 42 lands ~40% under the WebP thumb.
+AVIF_DISPLAY_CRF = 32
+AVIF_THUMB_CRF = 42
+
+
+def encode(codec, quality, crf):
+    """Encoder flags for the derivative formats."""
+    if codec == "avif":
+        return ["-c:v", "libsvtav1", "-crf", str(crf), "-still-picture", "1", "-f", "avif"]
+    return ["-q:v", quality]
 
 
 def maps_url(value):
@@ -258,6 +272,8 @@ def main():
 
     display = photo.with_name(photo.stem + "-display.webp")
     thumb = photo.with_name(photo.stem + "-thumb.webp")
+    display_avif = display.with_suffix(".avif")
+    thumb_avif = thumb.with_suffix(".avif")
     block = add_entry_block(date, a.shop, a.type,
                             "images/" + display.name,
                             "images/" + thumb.name, maps_url(a.maps), a.note)
@@ -268,12 +284,16 @@ def main():
         print("photo:", photo)
         print("display:", display)
         print("thumb:", thumb)
+        print("display avif:", display_avif)
+        print("thumb avif:", thumb_avif)
         print(block)
         return
 
     print("strip metadata:", "removed" if strip_metadata(photo) else "already clean")
     make_display(photo, display)
     make_thumb(photo, thumb)
+    make_display(photo, display_avif, "avif")
+    make_thumb(photo, thumb_avif, "avif")
     DATA.write_text(insert_entry(DATA.read_text(encoding="utf-8"), block), encoding="utf-8")
     added = register_type(a.type, a.label or a.type)
     version = bump_cache()

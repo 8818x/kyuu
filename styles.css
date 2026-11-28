@@ -112,6 +112,8 @@ input{caret-color:var(--accent)}
 /* diary — editorial split: photograph 65 / notes 35 */
 .feature{display:grid;grid-template-columns:minmax(0,70fr) minmax(0,30fr);gap:clamp(28px,5vw,96px);align-items:stretch;min-height:calc(100svh - 210px)}
 .plate{margin:0;display:block;background:none;align-self:center}
+/* photoNode() wraps each photo in a <picture>; contents keeps the img's own rules in charge. */
+picture{display:contents}
 .plate-photo{display:block;width:100%;height:auto;background:var(--photo-well)}
 .plate-missing{display:none}
 .plate.is-missing{background:var(--photo-well);border:1px solid var(--rule);min-height:clamp(240px,36vw,520px);display:flex;align-items:center;justify-content:center}
