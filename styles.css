@@ -429,6 +429,10 @@ body.lightbox-open{overflow:hidden}
   .ledger-list{order:1;border-left:0;border-bottom:1px solid var(--rule)}
   .map-area{order:2}
   .list-toggle{min-height:48px;padding:12px 14px;cursor:pointer}
+  /* five key rows stacked is 147px of a 663px ledger and half the map. On a phone the same
+     five fit on two wrapped lines, which gives the canvas its height back. */
+  .map-key{display:flex;flex-wrap:wrap;gap:4px 16px;padding:10px 14px}
+  .key-row{flex:0 1 auto}
   .list-body{display:none}
   .ledger-list[data-expanded="true"] .list-body{display:flex;max-height:190px}
   .shop-items{display:flex;overflow-x:auto;overflow-y:hidden;flex:0 0 auto}
