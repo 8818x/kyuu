@@ -278,8 +278,10 @@ dashed teal outline. Hover: the tile straightens and lifts 3 px.
 - **Clustering:** places whose markers would land within ~34 px of each other at the current
   zoom share one marker, re-clustered on `zoomend`. The threshold is a screen distance, not a
   real-world one: 16 m of Bangkok pavement is one pixel at zoom 14.
-- **Key:** the glyphs repeat as a five-row key in the ledger and again in the diary's index
-  card, so the map's marks are learnable from whichever surface the visitor arrives on.
+- **Key:** the marker shapes repeat as a five-row key in the ledger, one dish per row, each
+  drawn as the marker itself rather than a bare glyph so a filled disc cannot read as a bullet.
+  The rows carry no numbers: a count printed beside a dish name reads as a plate number. The
+  plate counts live in the filter, where they only ever mean how many plates match.
 - **List:** surface ground, hairline separators, active row cream with a teal rule. Each row
   carries the shop and its most recent date — no tally, since the popup lists the visits.
 - **Visits:** the popup and the phone sheet open with the tally in words (`023 visits`), then

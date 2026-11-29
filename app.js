@@ -24,10 +24,19 @@ function dishMark(type) {
   return draw ? draw() : DISH_MARKS.PadThaiHoiTod();
 }
 
-/** The dish glyph alone, at a size, in a colour — used by the map key. */
+/** The dish glyph alone, at a size, in a colour — used by the key rows. */
 function glyphSvg(type, color, size) {
   return '<svg class="dish-glyph" width="' + size + '" height="' + size + '" viewBox="0 0 28 28" ' +
     'fill="' + color + '" stroke="' + color + '" aria-hidden="true">' + dishMark(type) + "</svg>";
+}
+
+/** The marker itself, shrunk: same silhouette, same fill, so the key cannot be read as bullets. */
+function pinChipSvg(type, size) {
+  const h = Math.round(size * 38 / 28);
+  return '<svg class="pin-chip" width="' + size + '" height="' + h + '" viewBox="0 0 28 38" aria-hidden="true">' +
+    '<path d="M14 36.5S2.5 23.2 2.5 14a11.5 11.5 0 0 1 23 0c0 9.2-11.5 22.5-11.5 22.5Z" ' +
+    'fill="currentColor" stroke="none"/>' +
+    '<g transform="translate(0 .6)" fill="#fbf7ee" stroke="#fbf7ee">' + dishMark(type) + "</g></svg>";
 }
 
 function typesOf(entry) {
@@ -380,7 +389,7 @@ function makeFeatured(item, list, isEntering) {
   if (onMap) head.appendChild(onMap);
   appendNote(head, entry);
 
-  col.append(head, makeDishKey(), makeNextPlate(list, item));
+  col.append(head, makeNextPlate(list, item));
   el.append(media, col);
   return el;
 }
@@ -1448,22 +1457,21 @@ $("filter-clear").addEventListener("click", () => setFilter(filters[0]));
 
 /* ---------- Filters and routing ---------- */
 
-/* The key the map never had: which glyph is which dish, and how many plates each holds.
-   Shapes, not hues, so it survives colour blindness and the one-accent rule. */
+/* Which glyph is which dish. The rows carry no count: a zero-padded number beside a dish name
+   read as a plate number ("Roti 001"), which is not what it is. The counts already appear once,
+   as tabular figures in the filter. Each row shows the marker itself, not a bare glyph, so a
+   filled circle cannot be mistaken for a bullet. */
 function dishKeyRows() {
   const kinds = recordTypes.filter((type) =>
     entries.some((entry) => typesOf(entry).includes(type)));
   return kinds.map((type) => {
     const row = document.createElement("span");
     row.className = "key-row";
-    row.innerHTML = glyphSvg(type, "currentColor", 13);
+    row.innerHTML = pinChipSvg(type, 15);
     const name = document.createElement("span");
     name.className = "key-name";
     name.textContent = dishLabel(type);
-    const count = document.createElement("span");
-    count.className = "key-count";
-    count.textContent = pad(entries.filter((entry) => typesOf(entry).includes(type)).length);
-    row.append(name, count);
+    row.appendChild(name);
     return row;
   });
 }
@@ -1472,22 +1480,6 @@ function renderMapKey() {
   const box = $("map-key");
   if (!box) return;
   box.replaceChildren(...dishKeyRows());
-}
-
-/* The index card's lower half was blank paper. It now carries the same key the map uses:
-   what the dishes are, and how many plates each — the one thing a stranger arriving from a
-   link cannot guess, and the only part of the card that is not already in the photograph. */
-function makeDishKey() {
-  const wrap = document.createElement("div");
-  wrap.className = "card-key";
-  const label = document.createElement("span");
-  label.className = "card-key-label";
-  label.textContent = "Dishes";
-  const rows = document.createElement("div");
-  rows.className = "card-key-rows";
-  rows.append(...dishKeyRows());
-  wrap.append(label, rows);
-  return wrap;
 }
 
 /* ---------- Dish filter ---------- */
