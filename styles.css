@@ -85,22 +85,37 @@ input{caret-color:var(--accent)}
 .tab{appearance:none;border:0;border-bottom:3px solid transparent;background:none;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);min-height:48px;min-width:56px;padding:10px 6px;cursor:pointer;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
 .tab:hover,.tab[aria-pressed="true"]{color:var(--ink)}
 .tab[aria-pressed="true"]{border-bottom-color:var(--accent);transform:rotate(-.5deg)}
-/* what the page is, in one line: the only sentence a stranger arriving from a link needs */
-.about{margin:10px 0 0;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);line-height:1.6}
-.filter-row{display:flex;align-items:center;gap:20px;min-height:56px;flex-wrap:wrap;padding:6px 0}
-/* one labelled select: the dish, its count, and the current pick in a single control */
-.filter-pick{display:inline-flex;align-items:baseline;gap:10px;min-width:0;max-width:100%}
+.filter-row{display:flex;align-items:center;gap:14px;min-height:56px;flex-wrap:wrap;padding:6px 0;position:relative}
 .filter-pick-label{font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);white-space:nowrap}
-.filter-select{appearance:none;-webkit-appearance:none;background:var(--paper);color:var(--ink);border:1px solid var(--rule-strong);box-shadow:var(--shadow);border-radius:0;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;min-height:44px;max-width:min(58vw,340px);padding:0 32px 0 12px;cursor:pointer;text-overflow:ellipsis;
-  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
-  background-position:calc(100% - 17px) center,calc(100% - 12px) center;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+/* The dish filter is drawn, not delegated to the OS: a trigger set like the page's other ink
+   marks, and a slip of paper carrying the same dish glyph the map and the card use. */
+.dish-filter{position:relative;display:inline-flex;min-width:0;max-width:100%}
+.filter-trigger{appearance:none;display:inline-flex;align-items:center;gap:10px;background:var(--paper);color:var(--ink);border:1px solid var(--rule-strong);box-shadow:var(--shadow);border-radius:0;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;min-height:44px;padding:0 12px;cursor:pointer;max-width:min(64vw,340px);transition:border-color var(--t-fast) ease,color var(--t-fast) ease}
+.filter-trigger:hover{border-color:var(--accent)}
+.filter-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.filter-trigger[aria-expanded="true"]{border-color:var(--accent)}
+.filter-current{display:inline-flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filter-count{color:var(--accent);font-variant-numeric:tabular-nums}
+.filter-glyph{display:inline-flex;color:var(--accent);flex:none}
+.filter-chevron{width:7px;height:7px;flex:none;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-1px);transition:transform var(--t-fast) ease;color:var(--secondary)}
+.filter-trigger[aria-expanded="true"] .filter-chevron{transform:rotate(-135deg) translateY(-1px);color:var(--accent)}
+/* the slip: rows of paper, one hairline apart, no rounded corners and no menu chrome */
+.filter-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:100%;width:max-content;max-width:min(78vw,320px);display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--rule-strong);box-shadow:var(--shadow);transform:rotate(-.5deg)}
+.filter-menu[hidden]{display:none}
+.filter-option{appearance:none;display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--rule);padding:11px 12px;text-align:left;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);cursor:pointer;min-height:44px;transition:background-color var(--t-fast) ease,color var(--t-fast) ease}
+.filter-option:last-child{border-bottom:0}
+.filter-option:hover{background:var(--surface);color:var(--ink)}
+.filter-option:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;color:var(--ink)}
+.filter-option.is-active{color:var(--ink);background:var(--surface)}
+.filter-option.is-active .filter-option-count{color:var(--accent)}
+.filter-option-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filter-option-count{color:var(--secondary);font-variant-numeric:tabular-nums;flex:none}
+/* the count reads as the same tabular number in the trigger and in every row */
+.filter-current .filter-count{margin-left:2px}
 .map-filters .filter-row{min-height:0;padding:0 0 8px;border-bottom:1px solid var(--rule);gap:12px}
-.map-filters .filter-select{min-height:40px}
-.filter-select:hover{border-color:var(--accent);color:var(--accent)}
-.filter-select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 /* The clear action sits beside the sentence that explains it. Pushed to the far right of a
    1262px row, it read as an unrelated control and the line read as a stray caption. */
-.filter-state{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:6px 12px;border:1px solid var(--rule-strong);background:var(--paper);box-shadow:var(--shadow);font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);line-height:1.5}
+.filter-state{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 14px;padding:6px 12px;border:1px solid var(--rule-strong);background:var(--paper);box-shadow:var(--shadow);font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);line-height:1.5}
 .filter-state[hidden]{display:none}
 .filter-state .filter-clear{min-height:0;padding:0 0 1px}
 .filter-clear{appearance:none;background:none;border:0;border-bottom:1px solid var(--accent);padding:0 0 2px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--accent);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
@@ -360,7 +375,7 @@ body.lightbox-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .feature{animation:none}
-  .sheet,.sheet-detail,.binding-mark,.wordmark,.tab,.filter-select,.ink-link,.archive-back,.archive-more,.archive-mat img,.place-row,.next-plate,.next-plate-thumb img{transition:none}
+  .sheet,.sheet-detail,.binding-mark,.wordmark,.tab,.filter-trigger,.filter-option,.filter-chevron,.ink-link,.archive-back,.archive-more,.archive-mat img,.place-row,.next-plate,.next-plate-thumb img{transition:none}
   .feature.is-entering .plate-photo,.feature.is-entering .plate-side,.feature.is-leaving .plate-side{animation:none}
   .archive-tile:hover .archive-mat img,.binding:hover .binding-mark{transform:none}
 }
@@ -402,8 +417,8 @@ body.lightbox-open{overflow:hidden}
   .page-tabs{gap:16px}
   .tab{font-size:var(--meta-size);letter-spacing:var(--track-label);min-height:48px}
   .filter-row{min-height:52px;gap:10px;padding:4px 0 6px}
-  .filter-pick{gap:8px}
-  .filter-select{max-width:calc(100vw - var(--rail) - 96px);min-height:40px;padding:0 28px 0 10px}
+  .filter-trigger{max-width:calc(100vw - var(--rail) - 108px);min-height:40px}
+  .filter-menu{max-width:calc(100vw - var(--rail) - 24px)}
   .tab{white-space:nowrap}
   .content{padding-top:26px;padding-bottom:72px}
   .feature{grid-template-columns:1fr;gap:22px;min-height:0}

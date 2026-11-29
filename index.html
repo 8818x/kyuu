@@ -6,7 +6,7 @@
   <title>Kyuu</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=177">
+  <link rel="stylesheet" href="styles.css?v=178">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -28,12 +28,15 @@
         <a class="wordmark" href="#/diary">Kyuu</a>
         <nav id="tabs" class="page-tabs" aria-label="View"></nav>
       </div>
-      <p id="about" class="about"></p>
       <div class="filter-row">
-        <label class="filter-pick" for="filters">
-          <span class="filter-pick-label">Dish</span>
-          <select id="filters" class="filter-select" aria-label="Filter by dish"></select>
-        </label>
+        <span id="filter-label" class="filter-pick-label">Dish</span>
+        <div id="dish-filter" class="dish-filter">
+          <button id="filters" class="filter-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="filter-label filter-current">
+            <span id="filter-current" class="filter-current"></span>
+            <span class="filter-chevron" aria-hidden="true"></span>
+          </button>
+          <div id="filter-menu" class="filter-menu" role="listbox" aria-labelledby="filter-label" hidden></div>
+        </div>
       </div>
       <div id="filter-state" class="filter-state" hidden>
         <span id="filter-state-text"></span>
@@ -115,7 +118,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="data/entries.js?v=177"></script>
-  <script src="app.js?v=177"></script>
+  <script src="data/entries.js?v=178"></script>
+  <script src="app.js?v=178"></script>
 </body>
 </html>

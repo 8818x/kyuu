@@ -224,12 +224,10 @@ A 66 px rail on the left (44 px on phones, 38 px under 380 px), a tilted masthea
 kraft reading area with a `clamp(20px, 4vw, 56px)` gutter, capped at 1560 px. Breakpoints at
 900 px, 600 px and 380 px only.
 
-The masthead holds the wordmark, the three tabs on one cream slip, and one line under it that
-says what the page is (`One person's meals in Thailand · 36 plates · 7 shops · 5 dishes`, every
-number counted from the record). The dish filter strip sits below it inside the map view on
-phones, so the masthead keeps a constant height across views. When a filter is active outside
-the Map, a bordered slip appears under that line with the clear action beside the sentence that
-explains it, not at the far edge of the row.
+The masthead holds the wordmark and the three tabs on one cream slip. The dish filter strip sits
+below it inside the map view on phones, so the masthead keeps a constant height across views.
+When a filter is active outside the Map, a bordered slip appears under that line with the clear
+action beside the sentence that explains it, not at the far edge of the row.
 
 Rhythm: 8 px inside groups, 16 px base, 32 px between blocks, 64 px between sections. More
 space above a heading than below it.
@@ -253,8 +251,11 @@ so they read on the warm basemap. The binding mark 九 sits in a circle as a sta
   Hover deepens to `#10463f`.
 - **Tabs:** uppercase label, active gets ink text, a 3 px teal underline and a `-0.5°`
   tilt; 56 px minimum width, 48 px tall.
-- **Filter:** one labelled select (`Dish` + `All · 036`), so six dish names and their counts
-  fit on a single row at every width instead of wrapping the masthead.
+- **Filter:** a drawn control, not a native `<select>`. The trigger is a cream slip with the
+  dish glyph, its name and its plate count; opening it drops a second slip of hairline rows,
+  one per dish with a plate, each carrying the same glyph and a tabular count. Keyboard:
+  `ArrowDown`/`ArrowUp` open and move, `Home`/`End` jump, `Escape` closes and returns focus,
+  `Tab` closes. Six dish names and their counts fit one row at every width.
 
 ### Print and card
 - **Print mount:** cream sheet, 16 px padding with a 54 px chin, tape at the top centre,

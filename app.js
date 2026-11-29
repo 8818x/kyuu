@@ -57,7 +57,6 @@ let archiveReturn = null;
 
 const $ = (id) => document.getElementById(id);
 const tabsBox = $("tabs");
-const filterBox = $("filters");
 const diaryPanel = $("diary-panel");
 const archivePanel = $("archive-panel");
 const archiveGrid = $("archive-grid");
@@ -73,19 +72,6 @@ const listToggle = $("list-toggle");
 const ledgerList = document.querySelector(".ledger-list");
 
 /* ---------- Boot-time copy ---------- */
-
-/* The only sentence a stranger needs: what this is, and how much of it there is.
-   Every number is counted from the record, never written by hand. */
-function renderAbout() {
-  const box = $("about");
-  if (!box) return;
-  const plates = entries.length;
-  const shops = shopGroups().size;
-  const dishes = recordTypes.length;
-  box.textContent = "One person's meals in Thailand · " + plates + (plates === 1 ? " plate" : " plates")
-    + " · " + shops + (shops === 1 ? " shop" : " shops")
-    + " · " + dishes + (dishes === 1 ? " dish" : " dishes");
-}
 
 /* ---------- helpers ---------- */
 
@@ -1504,26 +1490,144 @@ function makeDishKey() {
   return wrap;
 }
 
-/* Six dish names with counts did not fit on one line, so the strip wrapped and pushed the
-   page down. A select holds the same information in one row at every width. */
-function updateFilters() {
-  const counts = {
-    All: entries.length,
-    ...Object.fromEntries(recordTypes.map((t) => [t, entries.filter((e) => typesOf(e).includes(t)).length]))
-  };
-  if (counts[activeFilter] === 0 && activeFilter !== filters[0]) activeFilter = filters[0];
-  const options = filters
-    .filter((label) => label === filters[0] || counts[label] > 0)
-    .map((label) => {
-      const option = document.createElement("option");
-      option.value = label;
-      option.textContent = dishLabel(label) + " · " + pad(counts[label]);
-      option.selected = label === activeFilter;
-      return option;
-    });
-  filterBox.replaceChildren(...options);
-  filterBox.value = activeFilter;
+/* ---------- Dish filter ---------- */
+
+/* A native <select> would have been the cheap control, but its OS-drawn popup belongs to no
+   part of this page. This is the same list built from paper: a trigger written like the other
+   ink links, and a slip of rows carrying the dish glyph and its plate count. */
+const filterTrigger = $("filters");
+const filterMenu = $("filter-menu");
+const filterCurrent = $("filter-current");
+const filterRow = document.querySelector(".filter-row");
+
+function filterCounts() {
+  const counts = { All: entries.length };
+  recordTypes.forEach((type) => {
+    counts[type] = entries.filter((entry) => typesOf(entry).includes(type)).length;
+  });
+  return counts;
 }
+
+/** Only dishes that actually have plates get a row, plus the All reset. */
+function availableFilters() {
+  const counts = filterCounts();
+  return filters.filter((label) => label === filters[0] || counts[label] > 0);
+}
+
+function filterTriggerContent(label, counts) {
+  filterCurrent.replaceChildren();
+  if (label !== filters[0]) {
+    const glyph = document.createElement("span");
+    glyph.className = "filter-glyph";
+    glyph.innerHTML = glyphSvg(label, "currentColor", 13);
+    filterCurrent.appendChild(glyph);
+  }
+  const name = document.createElement("span");
+  name.textContent = label === filters[0] ? "All dishes" : dishLabel(label);
+  const count = document.createElement("span");
+  count.className = "filter-count";
+  count.textContent = pad(counts[label]);
+  filterCurrent.append(name, count);
+}
+
+function makeFilterRow(label, counts) {
+  const row = document.createElement("button");
+  row.type = "button";
+  row.className = "filter-option";
+  row.setAttribute("role", "option");
+  row.dataset.value = label;
+  row.setAttribute("aria-selected", String(label === activeFilter));
+  if (label === activeFilter) row.classList.add("is-active");
+  if (label !== filters[0]) {
+    const glyph = document.createElement("span");
+    glyph.className = "filter-glyph";
+    glyph.innerHTML = glyphSvg(label, "currentColor", 13);
+    row.appendChild(glyph);
+  }
+  const name = document.createElement("span");
+  name.className = "filter-option-name";
+  name.textContent = label === filters[0] ? "All dishes" : dishLabel(label);
+  const count = document.createElement("span");
+  count.className = "filter-option-count";
+  count.textContent = pad(counts[label]);
+  row.append(name, count);
+  row.addEventListener("click", () => {
+    closeFilterMenu(true);
+    setFilter(label);
+  });
+  return row;
+}
+
+function updateFilters() {
+  const counts = filterCounts();
+  if (!counts[activeFilter] && activeFilter !== filters[0]) activeFilter = filters[0];
+  filterTriggerContent(activeFilter, counts);
+  filterMenu.replaceChildren(...availableFilters().map((label) => makeFilterRow(label, counts)));
+}
+
+function filterOptions() {
+  return [...filterMenu.querySelectorAll(".filter-option")];
+}
+
+function openFilterMenu(focusLast = false) {
+  if (!filterMenu.hidden) return;
+  filterMenu.hidden = false;
+  filterTrigger.setAttribute("aria-expanded", "true");
+  filterRow.classList.add("is-open");
+  const options = filterOptions();
+  const active = options.findIndex((row) => row.dataset.value === activeFilter);
+  const target = options[focusLast ? options.length - 1 : Math.max(active, 0)];
+  if (target) target.focus({ preventScroll: true });
+}
+
+function closeFilterMenu(restoreFocus = false) {
+  if (filterMenu.hidden) return;
+  filterMenu.hidden = true;
+  filterTrigger.setAttribute("aria-expanded", "false");
+  filterRow.classList.remove("is-open");
+  if (restoreFocus) filterTrigger.focus({ preventScroll: true });
+}
+
+filterTrigger.addEventListener("click", () => {
+  if (filterMenu.hidden) openFilterMenu();
+  else closeFilterMenu(true);
+});
+
+filterTrigger.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    openFilterMenu(event.key === "ArrowUp");
+  }
+});
+
+filterMenu.addEventListener("keydown", (event) => {
+  const options = filterOptions();
+  const current = options.indexOf(document.activeElement);
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeFilterMenu(true);
+    return;
+  }
+  if (event.key === "Tab") {
+    closeFilterMenu();
+    return;
+  }
+  const move = (to) => {
+    event.preventDefault();
+    const next = options[(to + options.length) % options.length];
+    if (next) next.focus();
+  };
+  if (event.key === "ArrowDown") move(current + 1);
+  else if (event.key === "ArrowUp") move(current - 1);
+  else if (event.key === "Home") move(0);
+  else if (event.key === "End") move(options.length - 1);
+});
+
+document.addEventListener("pointerdown", (event) => {
+  if (filterMenu.hidden) return;
+  if (filterRow.contains(event.target)) return;
+  closeFilterMenu();
+});
 
 function setFilter(label, rerender = true) {
   activeFilter = label;
@@ -1619,8 +1723,8 @@ function renderRoute() {
   syncLayout();
   updateFilters();
   const panel = route.view === "entry" ? "diary" : route.view;
-  filterBox.hidden = panel !== "map";
-  filterBox.parentElement.hidden = panel !== "map";
+  closeFilterMenu();
+  filterRow.hidden = panel !== "map";
   tabButtons.forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.tab === panel));
   });
@@ -1682,8 +1786,6 @@ window.addEventListener("resize", () => {
 /* ---------- boot ---------- */
 
 tabsBox.append(...tabButtons);
-renderAbout();
-filterBox.addEventListener("change", () => setFilter(filterBox.value));
 ledgerList.dataset.expanded = isPhone() ? "false" : "true";
 updateFilters();
 if (!location.hash) history.replaceState(null, "", "#/diary");
