@@ -245,23 +245,35 @@ picture{display:contents}
 .leaflet-tile-pane{filter:sepia(.22) saturate(.6) brightness(1.04) contrast(.94)}
 .leaflet-popup-content-wrapper{background:var(--paper);color:var(--ink);border-radius:0;border:1px solid var(--rule);box-shadow:none}
 .leaflet-popup-tip{background:var(--paper)}
-.leaflet-popup-content{margin:16px 18px;line-height:1.5;max-height:300px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--rule-strong) transparent}
+.leaflet-popup-content{margin:18px 20px;line-height:1.6;max-height:none;overflow:visible}
 .leaflet-popup-content::-webkit-scrollbar{width:6px}
 .leaflet-popup-content::-webkit-scrollbar-thumb{background:var(--rule-strong)}
-.leaflet-popup-content strong{font-family:var(--display);font-size:1.2rem;font-weight:400;display:block;margin:8px 0 2px}
-.leaflet-popup-content p{font-size:.875rem;color:var(--ink)}
-.leaflet-popup-content .visit-tally{font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);margin:4px 0 8px}
-/* the dates flow into two columns: 23 of them read as a short index, not a wall of rows */
-.visit-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;font-variant-numeric:tabular-nums}
-.visit-dates .date-stamp{font-size:var(--meta-size);letter-spacing:var(--track-meta);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* collapsed to the recent few: the rest stay in the DOM for the button, not on the screen */
-.visit-dates.is-collapsed .date-stamp:nth-child(n+7){display:none}
-.visit-more{appearance:none;background:none;border:0;border-bottom:1px solid var(--accent);padding:4px 0 2px;margin-top:8px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);color:var(--accent);cursor:pointer;min-height:36px;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
-.visit-more:hover{color:var(--accent-deep);border-color:var(--accent-deep)}
-.visit-more:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.leaflet-popup-content strong{font-family:var(--display);font-size:1.2rem;font-weight:400;display:block;margin:0 0 4px;line-height:1.3}
+.leaflet-popup-content p{font-size:.875rem;color:var(--ink);line-height:1.65}
+/* the popup reads as a small record card, not a list of small caps */
+.visit-tally{font-family:var(--body);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);margin:6px 0 14px}
+.visit-latest{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.visit-latest-label{font-family:var(--body);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary)}
+.visit-latest time{font-family:var(--body);font-size:1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.visit-history[data-collapsed="true"] .visit-years{display:none}
+.visit-years{display:flex;flex-direction:column;gap:12px;margin:14px 0 0;max-height:min(38vh,260px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+.visit-year{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:12px;align-items:start}
+.visit-year-no{font-family:var(--body);font-size:var(--meta-size);color:var(--secondary);font-variant-numeric:tabular-nums;letter-spacing:var(--track-meta)}
+.visit-year-dates{display:flex;flex-wrap:wrap;gap:6px 14px}
+.visit-date{font-family:var(--body);font-size:var(--meta-size);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.visit-toggle{display:inline-flex;align-items:center;gap:8px;appearance:none;background:none;border:1px solid var(--rule-strong);padding:7px 12px;margin-top:16px;font-family:var(--body);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--accent);cursor:pointer;min-height:38px;transition:border-color var(--t-fast) ease,color var(--t-fast) ease}
+.visit-toggle:hover{border-color:var(--accent);color:var(--accent-deep)}
+.visit-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.visit-toggle-mark{width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);transition:transform var(--t-fast) ease}
+.visit-toggle[aria-expanded="true"] .visit-toggle-mark{transform:rotate(-135deg)}
+.maps-action{border-top:1px solid var(--rule);margin-top:16px;padding-top:12px}
+.maps-link{display:inline-flex;align-items:center;gap:8px;border-bottom:0;color:var(--accent);font-family:var(--body);letter-spacing:var(--track-meta);text-transform:none;min-height:40px}
+.maps-link svg{flex:none}
+.maps-link:hover{color:var(--accent-deep)}
 .leaflet-popup-content .visit-block{border-top:1px solid var(--rule);padding-top:10px;margin-top:10px}
 .leaflet-popup-content .visit-block:first-child{border-top:0;padding-top:0;margin-top:0}
 .leaflet-popup-content .visit-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.leaflet-popup-content .visit-block{border-top:0;padding-top:0;margin-top:12px}
 .leaflet-popup-content .visit-note{margin:6px 0 0;font-size:.9rem}
 .leaflet-popup-content .ink-link{display:block;margin-top:10px}
 .leaflet-container a.ink-link{color:var(--accent)}
@@ -282,7 +294,10 @@ body.sheet-open{overflow:hidden}
 .sheet-close{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;appearance:none;border:0;background:none;color:var(--secondary);cursor:pointer}
 .sheet-shop{font-family:var(--display);font-size:1.7rem;line-height:1.15;font-weight:400;margin:14px 0 4px;padding-right:44px}
 .sheet-date{font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary)}
-#sheet-note .visit-dates{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 16px;margin-top:12px}
+.sheet .dish-stamp{text-transform:none;letter-spacing:var(--track-meta);border-bottom-width:2px}
+#sheet-note .visit-latest{margin-bottom:4px}
+#sheet-note .visit-years{margin-top:16px}
+#sheet-note .visit-year{grid-template-columns:3.4em minmax(0,1fr)}
 .sheet-note{margin-top:16px;line-height:1.65}
 .sheet-visit{border-top:1px solid var(--rule);padding-top:12px;margin-top:12px}
 .sheet-visit:first-child{border-top:0;padding-top:0;margin-top:0}

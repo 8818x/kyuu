@@ -81,6 +81,15 @@ function formatDate(iso) {
     .format(new Date(y, m - 1, d));
 }
 
+/* Inside a year group the heading already carries the year, so a row is day + month. */
+function formatDayMonth(iso) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short" })
+    .format(new Date(y, m - 1, d));
+}
+
 function photosOf(entry) {
   return entry.display ? [entry.display] : [];
 }
@@ -228,16 +237,6 @@ function makeDateStamp(iso) {
   time.textContent = formatDate(iso);
   wrap.appendChild(time);
   return wrap;
-}
-
-function makeMapsLink(link) {
-  const a = document.createElement("a");
-  a.className = "ink-link";
-  a.href = link;
-  a.target = "_blank";
-  a.rel = "noopener noreferrer";
-  a.textContent = "Open in Google Maps";
-  return a;
 }
 
 function visibleEntries() {
@@ -852,39 +851,101 @@ function highlightShop(id) {
   });
 }
 
-/* A ledger of every date stops working once a shop has been visited often: 23 dates already
-   scroll, and 100 would bury the shop name. Show the recent few, and let the reader ask for
-   the rest in place. */
-const RECENT_VISITS = 6;
+/* The popup answers "when was I last here" first, then "how often". The newest visit gets its
+   own line; the rest are grouped by year so the year is printed once per group. */
+const EARLIER_VISITS = 5;
 
-function visitDates(group) {
-  const wrap = document.createElement("div");
-  const grid = document.createElement("div");
-  grid.className = "visit-dates";
-  group.visits.forEach(({ entry }) => grid.appendChild(makeDateStamp(entry.date)));
-  wrap.appendChild(grid);
+function visitDateRow(iso) {
+  const row = document.createElement("span");
+  row.className = "visit-date";
+  const time = document.createElement("time");
+  time.dateTime = iso || "";
+  time.textContent = formatDayMonth(iso);
+  row.appendChild(time);
+  return row;
+}
 
-  const hiddenCount = group.visits.length - RECENT_VISITS;
-  if (hiddenCount > 0) {
-    grid.dataset.collapsed = "true";
-    grid.classList.add("is-collapsed");
-    const more = document.createElement("button");
-    more.type = "button";
-    more.className = "visit-more";
-    more.textContent = "+" + hiddenCount + " earlier " + (hiddenCount === 1 ? "visit" : "visits");
-    more.setAttribute("aria-expanded", "false");
-    more.addEventListener("click", () => {
-      const collapsed = grid.dataset.collapsed === "true";
-      grid.dataset.collapsed = String(!collapsed);
-      grid.classList.toggle("is-collapsed", !collapsed);
-      more.setAttribute("aria-expanded", String(collapsed));
-      more.textContent = collapsed
-        ? "Show fewer"
-        : "+" + hiddenCount + " earlier " + (hiddenCount === 1 ? "visit" : "visits");
-    });
-    wrap.appendChild(more);
-  }
-  return wrap;
+function latestVisit(group) {
+  const latest = group.visits[0];
+  if (!latest) return null;
+  const block = document.createElement("div");
+  block.className = "visit-latest";
+  const label = document.createElement("span");
+  label.className = "visit-latest-label";
+  label.textContent = group.visits.length > 1 ? "Latest visit" : "Visited";
+  const when = document.createElement("time");
+  when.dateTime = latest.entry.date || "";
+  when.textContent = formatDate(latest.entry.date);
+  block.append(label, when);
+  return block;
+}
+
+/** Year groups, newest year first; each group prints its year once. */
+function yearGroups(visits) {
+  const groups = new Map();
+  visits.forEach(({ entry }) => {
+    const year = (entry.date || "").slice(0, 4) || "—";
+    if (!groups.has(year)) groups.set(year, []);
+    groups.get(year).push(entry);
+  });
+  return [...groups.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+}
+
+function visitHistory(group) {
+  const earlier = group.visits.slice(1);
+  if (!earlier.length) return null;
+
+  const body = document.createElement("div");
+  body.className = "visit-history";
+  body.dataset.collapsed = "true";
+
+  const list = document.createElement("div");
+  list.className = "visit-years";
+  yearGroups(earlier).forEach(([year, entries]) => {
+    const row = document.createElement("div");
+    row.className = "visit-year";
+    const head = document.createElement("span");
+    head.className = "visit-year-no";
+    head.textContent = year;
+    const dates = document.createElement("span");
+    dates.className = "visit-year-dates";
+    entries.forEach((entry) => dates.appendChild(visitDateRow(entry.date)));
+    row.append(head, dates);
+    list.appendChild(row);
+  });
+
+  const many = earlier.length > EARLIER_VISITS;
+  const text = document.createElement("span");
+  const chevron = document.createElement("span");
+  chevron.className = "visit-toggle-mark";
+  chevron.setAttribute("aria-hidden", "true");
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "visit-toggle";
+  toggle.setAttribute("aria-expanded", "false");
+
+  const label = () => {
+    if (!many) return "Show earlier visits";
+    return body.dataset.collapsed === "true"
+      ? "Show " + earlier.length + " earlier visits"
+      : "Show fewer";
+  };
+  text.textContent = label();
+  toggle.append(text, chevron);
+  toggle.addEventListener("click", () => {
+    const wasCollapsed = body.dataset.collapsed === "true";
+    body.dataset.collapsed = String(!wasCollapsed);
+    toggle.setAttribute("aria-expanded", String(wasCollapsed));
+    text.textContent = label();
+    // Leaflet placed the popup at its old size; after a resize it has to re-anchor and
+    // auto-pan, or the top of the card is clipped by the map box.
+    if (typeof map !== "undefined" && map && map._popup && map._popup.update) {
+      requestAnimationFrame(() => map._popup.update());
+    }
+  });
+
+  body.append(toggle, list);
+  return body;
 }
 
 function visitNotes(group, className) {
@@ -914,17 +975,44 @@ function visitTally(group) {
 
 function popupFor(group) {
   const box = document.createElement("div");
+  box.className = "visit-card";
   const title = document.createElement("strong");
   title.lang = "th";
   title.textContent = group.shop;
   box.appendChild(title);
   box.appendChild(visitTally(group));
-  box.appendChild(visitDates(group));
+  const latest = latestVisit(group);
+  if (latest) box.appendChild(latest);
+  const history = visitHistory(group);
+  if (history) box.appendChild(history);
   const noted = visitNotes(group, "visit-block");
   if (noted) box.appendChild(noted);
   const withMaps = group.visits.find(({ entry }) => entry.maps);
-  if (withMaps) box.appendChild(makeMapsLink(withMaps.entry.maps));
+  if (withMaps) box.appendChild(makeMapsAction(withMaps.entry.maps));
   return box;
+}
+
+/* The Maps action leaves the record, so it sits below a rule with a pin of its own instead of
+   reading as one more line of visit history. */
+function makeMapsAction(link) {
+  const wrap = document.createElement("div");
+  wrap.className = "maps-action";
+  const a = document.createElement("a");
+  a.className = "ink-link maps-link";
+  a.href = link;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("width", "14");
+  icon.setAttribute("height", "14");
+  icon.setAttribute("aria-hidden", "true");
+  icon.innerHTML = '<path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/>';
+  const text = document.createElement("span");
+  text.textContent = "Google Maps";
+  a.append(icon, text);
+  wrap.appendChild(a);
+  return wrap;
 }
 
 function activateShop(id, trigger) {
@@ -1142,7 +1230,11 @@ function openSheet(group, trigger) {
   sheetShop.textContent = group.shop;
   $("sheet-date").textContent = pad(count) + (count === 1 ? " visit" : " visits");
   const noteBox = $("sheet-note");
-  const parts = [visitDates(group)];
+  const parts = [];
+  const latestBlock = latestVisit(group);
+  if (latestBlock) parts.push(latestBlock);
+  const history = visitHistory(group);
+  if (history) parts.push(history);
   const noted = visitNotes(group, "sheet-visit");
   if (noted) parts.push(noted);
   noteBox.replaceChildren(...parts);

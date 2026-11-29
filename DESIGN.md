@@ -55,6 +55,17 @@ typography:
     fontWeight: 400
     fontSize: "1.35rem"
     lineHeight: 1.1
+  visit-date:
+    fontFamily: "'Plex Thai', Arial, sans-serif"
+    fontWeight: 400
+    fontSize: "0.75rem"
+    lineHeight: 1.5
+    letterSpacing: "0.04em"
+  visit-latest:
+    fontFamily: "'Plex Thai', Arial, sans-serif"
+    fontWeight: 400
+    fontSize: "1rem"
+    lineHeight: 1.5
   shop-name-mobile:
     fontFamily: "Sriracha, 'Plex Thai', cursive"
     fontWeight: 400
@@ -245,10 +256,13 @@ dashed teal outline. Hover: the tile straightens and lifts 3 px.
 - **Ledger:** cream sheet, 1 px rule, rotated `-0.4°`, canvas on the left and list at 290 px.
 - **List:** surface ground, hairline separators, active row cream with a teal rule. Each row
   carries the shop and its most recent date — no tally, since the popup lists the visits.
-- **Visits:** the popup and the phone sheet show the tally in words (`023 visits`) and then
-  the dates as a two-column ledger. Past six dates the ledger collapses to the recent six
-  plus a `+17 earlier visits` button; a shop visited a hundred times never grows a wall of
-  rows.
+- **Visits:** the popup and the phone sheet open with the tally in words (`023 visits`), then
+  the latest visit on its own ruled line, then earlier visits grouped by year — the year is
+  printed once per group, not on every date. A chevron button (`Show 22 earlier visits` /
+  `Show fewer`) expands and collapses the history in place; expanding re-anchors the popup so
+  Leaflet cannot clip its top edge.
+- **Google Maps:** a separate action below a rule, with a pin icon. It leaves the record, so
+  it does not read as part of the visit history.
 - **Marker:** one per site; a count badge when several places share an address.
 - **Popup:** cream slip, ink text, 1 px border.
 - **Sheet (phones):** cream panel with a dimming scrim, `aria-modal`, focus trapped while open,
