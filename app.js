@@ -119,6 +119,37 @@ function photosOf(entry) {
   return entry.display ? [entry.display] : [];
 }
 
+/* Each photo is published as three AVIF widths per kind by scripts/add_entry.py:
+   display 600/1200/1800 (3:2) and thumb 240/480/880. entries.js names the photo, not a
+   width, so every <img> carries a srcset and the browser downloads the one file its own
+   layout and pixel density call for. */
+const PHOTO_WIDTHS = { display: [600, 1200, 1800], thumb: [240, 480, 880] };
+
+/* Measured from the real layout, not guessed, because over-reporting costs a whole candidate
+   step (a 2x phone would take the 1200 display instead of the 600 one) and under-reporting
+   ships a file the browser must stretch:
+
+     viewport   diary print   share    archive tile   share
+       360        255.5 px    71.0vw      115 px      32vw (2 cols)
+       390        285.9 px    73.3vw      130 px      33vw
+       430        326.4 px    75.9vw      151 px      35vw
+       480        377.1 px    78.6vw      176 px      37vw
+       600        490.7 px    81.8vw      233 px      39vw
+       768        625.0 px    81.4vw      301 px      39vw
+       900        748.1 px    83.1vw      362 px      40vw   (still stacked / 2 cols)
+      1024        496.3 px    48.5vw      266 px      26vw   (side by side / 3 cols)
+      1440        730.0 px    50.7vw      397 px      28vw
+      1920        843.7 px    43.9vw      460 px      24vw
+
+   The print is 62% of a 62/38 grid above 900 and the full column below it, which is why the
+   share jumps. The tile grows with the viewport because the gutters are clamped while the two
+   columns are not, so a 360 phone needs 33vw where an 880 one needs 41vw. Past 1650 both stop
+   growing — `.page` caps at 1560 — so they are pinned to the measured px and a 2560 desktop
+   does not talk itself into the 1800 file for an 844 px box. */
+const HERO_SIZES = "(max-width: 600px) 76vw, (max-width: 900px) 84vw, (max-width: 1649px) 51vw, 844px";
+const TILE_SIZES = "(max-width: 430px) 33vw, (max-width: 600px) 39vw, (max-width: 900px) 41vw, (max-width: 1649px) 28vw, 461px";
+
+/** The entry's stored display/thumbnail name; the width is added by photoSrc(). */
 function displaySrc(entry) {
   return entry.display || "";
 }
@@ -127,36 +158,57 @@ function thumbSrc(entry) {
   return entry.thumb || displaySrc(entry);
 }
 
-/** The AVIF sibling add_entry.py writes next to every WebP; "" when the name is not a .webp. */
-function avifSrc(webp) {
-  return /\.webp$/i.test(webp || "") ? webp.replace(/\.webp$/i, ".avif") : "";
+/** "images/X-display.webp" → {base:"images/X", kind:"display"}; null for an unknown name. */
+function photoSet(path) {
+  const m = /^(.+)-(display|thumb)(?:-\d+)?\.[a-z0-9]+$/i.exec(path || "");
+  return m ? { base: m[1], kind: m[2].toLowerCase() } : null;
+}
+
+/** The one real file for this photo at this width. */
+function photoSrc(path, width) {
+  const set = photoSet(path);
+  return set ? set.base + "-" + set.kind + "-" + width + ".avif" : path;
+}
+
+function photoSrcset(path) {
+  const set = photoSet(path);
+  if (!set) return "";
+  return PHOTO_WIDTHS[set.kind].map((w) => photoSrc(path, w) + " " + w + "w").join(", ");
+}
+
+/** The smallest published width that still covers `need` device pixels. */
+function pickWidth(widths, need) {
+  return widths.find((w) => w >= need) || widths[widths.length - 1];
 }
 
 /**
- * Return the node to append for a plate photo. For .webp paths that is a <picture> whose
- * <source type="image/avif"> the browser uses only when it supports AVIF, with the WebP left
- * as the img fallback; anything else is appended as the bare img. CSS gives picture
- * display:contents so the existing img rules still lay it out.
+ * Point an img at a photo. srcset + sizes let the browser choose; src is only a fallback for
+ * a browser that ignores srcset, and is the middle width rather than the largest, because that
+ * fallback is always some phone or a layout that never needed 1800.
  */
-function photoNode(img, webpPath) {
-  const avif = avifSrc(webpPath);
-  img.src = webpPath;
-  if (!avif) return img;
-  const pic = document.createElement("picture");
-  const source = document.createElement("source");
-  source.type = "image/avif";
-  source.srcset = avif;
-  pic.append(source, img);
-  return pic;
+function photoNode(img, path, sizes) {
+  const set = photoSet(path);
+  if (!set) { img.src = path; return img; }
+  if (sizes) img.sizes = sizes;
+  img.srcset = photoSrcset(path);
+  img.src = photoSrc(path, PHOTO_WIDTHS[set.kind][1]);
+  return img;
 }
 
-/** Swap the picture's AVIF candidate too, so a later src change still prefers AVIF. */
-function swapPhoto(img, webpPath) {
-  const pic = img.parentElement && img.parentElement.tagName === "PICTURE" ? img.parentElement : null;
-  const source = pic ? pic.querySelector("source") : null;
-  if (source) source.srcset = avifSrc(webpPath) || webpPath;
-  img.src = webpPath;
-  return pic || img;
+/**
+ * Device pixels the diary print will need once this entry is shown. The archive warms the
+ * display image on hover/focus, before the print exists, so the target is computed from the
+ * same two numbers HERO_SIZES describes rather than measured — and then rounded up to a
+ * published width, so warming never fetches the 1800 file a phone will not draw.
+ */
+function displayNeed() {
+  const vw = window.innerWidth;
+  const css = vw <= 600 ? vw * 0.76 : vw <= 900 ? vw * 0.84 : Math.min(vw * 0.51, 844);
+  return css * (window.devicePixelRatio || 1);
+}
+
+function warmDisplaySrc(entry) {
+  return photoSrc(displaySrc(entry), pickWidth(PHOTO_WIDTHS.display, displayNeed()));
 }
 
 function noteText(entry) {
@@ -343,6 +395,9 @@ function makeFeatured(item, list, isEntering) {
     img.alt = entry.shop ? "Photograph from " + entry.shop : "";
     img.loading = "eager";
     img.decoding = "async";
+    // The print is the reason the page was opened, so it is the one request worth raising
+    // above the fold's own priority.
+    img.fetchPriority = "high";
     img.onerror = () => {
       media.classList.add("is-missing");
       img.hidden = true;
@@ -353,7 +408,7 @@ function makeFeatured(item, list, isEntering) {
     zoom.type = "button";
     zoom.className = "plate-open";
     zoom.setAttribute("aria-label", "Open the photograph of " + (entry.shop || "this plate") + " full size");
-    zoom.appendChild(photoNode(img, displaySrc(entry)));
+    zoom.appendChild(photoNode(img, displaySrc(entry), HERO_SIZES));
     zoom.addEventListener("click", () => openLightbox(entry));
     media.appendChild(zoom);
   } else {
@@ -450,7 +505,9 @@ function makeNextPlate(list, item) {
     img.decoding = "async";
     img.draggable = false;
     img.onerror = () => { img.hidden = true; };
-    thumb.appendChild(photoNode(img, thumbSrc(next.entry)));
+    // 56 CSS px is the whole control's width, so the browser never needs past the 240 file
+    // (168 device px at 3x, the widest phone density this site meets).
+    thumb.appendChild(photoNode(img, thumbSrc(next.entry), "56px"));
   }
   const label = document.createElement("span");
   label.className = "next-plate-label";
@@ -550,13 +607,13 @@ function makeArchiveTile(item) {
   img.loading = "lazy";
   img.decoding = "async";
   img.draggable = false;
-  // Reserve the 3:2 box before the file lands. The numbers are the thumbnail's real size, so a
-  // browser with AVIF and one with WebP lay out the same tile, and neither can be stretched past
-  // what the file holds.
+  // Reserve the 3:2 box before the file lands, from the largest thumbnail, so the tile keeps
+  // its height whichever of 240/480/880 the browser picks. CSS covers the img with the mat,
+  // so a smaller candidate is cropped, never stretched.
   img.width = 880;
   img.height = 586;
   img.onerror = () => { img.hidden = true; };
-  mat.appendChild(photoNode(img, thumbSrc(entry)));
+  mat.appendChild(photoNode(img, thumbSrc(entry), TILE_SIZES));
 
   const caption = document.createElement("span");
   caption.className = "archive-caption";
@@ -578,21 +635,20 @@ function makeArchiveTile(item) {
   tile.setAttribute("aria-label",
     "Plate " + plateNumber(entry) + ", " + (entry.shop || "untitled") + (entry.date ? ", " + formatDate(entry.date) : ""));
   tile.addEventListener("click", (e) => openPlateFromArchive(id, tile, e.detail === 0));
-  tile.addEventListener("pointerenter", () => preloadDisplay(entry, mat.querySelector("img")), { once: true });
-  tile.addEventListener("focus", () => preloadDisplay(entry, mat.querySelector("img")), { once: true });
+  tile.addEventListener("pointerenter", () => preloadDisplay(entry), { once: true });
+  tile.addEventListener("focus", () => preloadDisplay(entry), { once: true });
   return tile;
 }
 
 const preloaded = new Set();
 
 /**
- * Warm the display image for a tile the pointer is over. The tile's own currentSrc tells us
- * which format this browser actually picked, so an AVIF browser preloads AVIF rather than
- * paying for a WebP it will never draw.
+ * Warm the display image for a tile the pointer is over, at the width the diary print will
+ * actually need on this screen — the same number HERO_SIZES describes. Warming the 1800 file
+ * on a phone would spend the bandwidth srcset just saved.
  */
-function preloadDisplay(entry, thumb) {
-  const webp = displaySrc(entry);
-  const src = thumb && /\.avif$/i.test(thumb.currentSrc || "") ? (avifSrc(webp) || webp) : webp;
+function preloadDisplay(entry) {
+  const src = warmDisplaySrc(entry);
   if (!src || preloaded.has(src)) return;
   const img = new Image();
   img.decoding = "async";
@@ -665,9 +721,14 @@ function openPlateFromArchive(id, tile, fromKeyboard = false) {
 
   const item = diaryList().find((x) => entryId(x.entry, x.index) === id);
   const img = tile.querySelector("img");
-  const avifWarm = img && /\.avif$/i.test(img.currentSrc || "") && item && avifSrc(displaySrc(item.entry));
-  const warmSrc = avifWarm || (item ? displaySrc(item.entry) : "");
-  if (img && item && preloaded.has(warmSrc)) swapPhoto(img, displaySrc(item.entry));
+  // If the hover warm-up already fetched the print at this screen's width, the tile can reuse
+  // that exact file: src is pinned to it and srcset dropped, so the flight morphs from a file
+  // already in cache instead of asking for a second, larger one.
+  const warm = item ? warmDisplaySrc(item.entry) : "";
+  if (img && warm && preloaded.has(warm)) {
+    img.srcset = "";
+    img.src = warm;
+  }
 
   const land = () => {
     goRoute("#/e/" + encodeURIComponent(id));
@@ -740,13 +801,18 @@ const lightboxPhoto = document.createElement("img");
 lightboxPhoto.id = "lightbox-photo";
 lightboxPhoto.className = "lightbox-photo";
 lightboxPhoto.alt = "";
+lightboxPhoto.decoding = "async";
 lightboxFrame.insertBefore(lightboxPhoto, lightboxCaption);
 let lightboxTrigger = null;
 
 function openLightbox(entry) {
   if (!entry) return;
   lightboxTrigger = document.activeElement;
-  lightboxPhoto.src = displaySrc(entry);
+  // Full screen, so the lightbox always takes the largest width. No srcset here: the point of
+  // this view is detail, and letting the browser pick by viewport would undo that.
+  lightboxPhoto.removeAttribute("srcset");
+  lightboxPhoto.removeAttribute("sizes");
+  lightboxPhoto.src = photoSrc(displaySrc(entry), PHOTO_WIDTHS.display[PHOTO_WIDTHS.display.length - 1]);
   lightboxPhoto.alt = entry.shop ? "Photograph from " + entry.shop : "Plate photograph";
   const bits = ["PLATE " + plateNumber(entry), formatDate(entry.date), dishLabel(typesOf(entry))];
   lightboxCaption.replaceChildren(document.createTextNode(bits.filter(Boolean).join(" · ")));
@@ -930,8 +996,10 @@ function makePlaceRow(group) {
     img.className = "place-thumb";
     img.alt = "";
     img.loading = "lazy";
+    img.decoding = "async";
     img.onerror = () => { img.hidden = true; };
-    btn.appendChild(photoNode(img, thumbSrc(latest)));
+    // 52 CSS px (44 on a phone), so the smallest thumbnail always covers the box.
+    btn.appendChild(photoNode(img, thumbSrc(latest), "52px"));
   } else {
     const blank = document.createElement("span");
     blank.className = "place-blank";

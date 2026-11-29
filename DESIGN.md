@@ -165,13 +165,32 @@ caption (`PLATE 036 · Apr 2, 2026 · Roti · โรตีเจ้าฟ้า`
 backdrop closes it and focus returns to the photograph.
 
 ### Image sizes
-Nothing is upscaled where it is drawn. The diary print is 844 CSS px wide at 1440, so 1688
-device px on a 2x display: the display derivative is **1800 × 1200**, which covers that and the
-lightbox. An archive tile is 460 CSS px at three columns, so 920 device px on a 2x phone: the
-thumbnail is **880 × 586**. Both are cut from the same centred 3:2 window, in AVIF and WebP, at
-AVIF CRF 28 and 32 — the thumbnail used to run at CRF 42, which made the AVIF the *lower*
-quality of its two codecs (35.5 dB against WebP's 39.2 dB) and left every tile stretched past
-what the file held.
+Nothing is upscaled where it is drawn, and nothing is fetched larger than it is drawn either.
+Every photograph is published **AVIF-only at three widths per kind**: `*-display` at 600, 1200
+and 1800 px wide (3:2), `*-thumb` at 240, 480 and 880 px. Each `<img>` carries a `srcset` of all
+three and a `sizes` that matches where it is actually drawn, so the browser downloads one file:
+
+- **Diary print** — `sizes="(max-width: 600px) 76vw, (max-width: 900px) 84vw, (max-width: 1649px) 51vw, 844px"`.
+  Measured: 256 CSS px at 360, 286 at 390 (76vw covers both), 625 at 768 and 748 at 900 (84vw),
+  730 at 1440 (51vw), 844 at 1650+ where `.page` caps at 1560. A 1x phone takes 600, a 2x
+  desktop 1800.
+- **Archive tile** — `sizes="(max-width: 430px) 33vw, (max-width: 600px) 39vw, (max-width: 900px) 41vw, (max-width: 1649px) 28vw, 461px"`.
+  Measured: 115 CSS px at 360 in two columns, 130 at 390, 233 at 600, 362 at 900, 397 at 1440 in
+  three, 460 past 1650. A 1x phone takes 240, a 2x phone 480, a 2x desktop 880.
+- **Next-plate thumb (56 px) and map place thumb (52 px, 44 on phones)** — fixed `sizes`, so they
+  always take the 240 file.
+- **Lightbox** — always the 1800 file, with no `srcset`: it is shown full-screen, which is the
+  whole point of opening it.
+
+The hero is `fetchpriority="high"` and eager; everything else is lazy with `decoding="async"`.
+Hovering an archive tile warms the display image at the width that screen will need.
+
+Two formats used to be stored per photo (WebP beside AVIF). WebP was a duplicate of every AVIF,
+needed only by a browser that cannot read AVIF — a rounding error in 2026 — so it was dropped
+and the storage went into three widths of one format instead. Both kinds are cut from the same
+centred 3:2 window, at AVIF CRF 28 for display and 32 for thumbs; the thumbnail used to run at
+CRF 42, which made the AVIF the *lower* quality of its two codecs (35.5 dB against WebP's
+39.2 dB) and left every tile stretched past what the file held.
 
 ### Archive — a pinboard
 An even three-column grid of taped prints (two columns below 900 px). Every tile is a cream
@@ -180,8 +199,8 @@ the board reads as pinned rather than ruled. Captions are `number · date · dis
 name. The current plate takes a dashed teal outline on the sheet's own edge. Batches of 40 with
 an IntersectionObserver "load more".
 
-Thumbnails are 3:2, cut from the same centred window as the display image, in both AVIF and
-WebP. One plate cannot wear two compositions, and two codecs cannot produce two tile heights.
+Thumbnails are 3:2, cut from the same centred window as the display image. One plate cannot wear
+two compositions, and every width of one kind comes from that one window.
 
 ### Map — the canvas first
 The canvas takes the wide column and the places list sits at 290 px on the right, separated by

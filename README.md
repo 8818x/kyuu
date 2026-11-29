@@ -20,7 +20,7 @@ python scripts/add_entry.py images/IMG_20260501_120000.jpg "ร้านตั�
 
 - `<image>` is copied into `images/` if needed. The JPG original stays on disk for the owner's archive but is ignored by git, so it is never pushed and never served by Pages.
 - Date is read from the photo's EXIF (or its `IMG_YYYYMMDD_…` name); use `--date` to override.
-- EXIF is stripped from the stored original, and two derivatives are generated per plate: a 1200px 3:2 `*-display` and a 400px `*-thumb`, each as both WebP and AVIF. The page offers AVIF first and falls back to WebP.
+- EXIF is stripped from the stored original, and six AVIF derivatives are generated per plate: a 3:2 `*-display` at 600, 1200 and 1800 px wide and a `*-thumb` at 240, 480 and 880 px. `app.js` puts all three widths of each on a `srcset`, so a phone downloads the 600 display and a desktop the 1800 one.
 - `<type>` can be any key (`PadThaiHoiTod`, `Roti`, `ALaCarte`, `KhaoKhaMu`, or a new one). A new key is registered in `app.js` automatically; pass `--label` for its display name.
 - `<maps>` accepts either `lat,lng` or a full Google Maps URL containing `@lat,lng`.
 - Add `--dry-run` to preview without writing.
@@ -41,9 +41,9 @@ GitHub Pages updates in about a minute.
 - `styles.css` — the whole visual system, hand-authored plain CSS
 - `app.js` — rendering, routing, map, and interactions
 - `data/entries.js` — the entry list (normally written by `scripts/add_entry.py`)
-- `scripts/add_entry.py` — one-command helper: date, metadata, 1200px display and 400px thumb (WebP + AVIF each), entry, cache version
+- `scripts/add_entry.py` — one-command helper: date, metadata, the six AVIF derivatives (display 600/1200/1800, thumb 240/480/880), entry, cache version
 - fonts/ - self-hosted Sriracha and Anuphan, each with Latin and Thai subsets
-- `images/` — the published plates. Only the WebP and AVIF derivatives are tracked; `images/*.jpg` originals stay local and are git-ignored.
+- `images/` — the published plates. Only the AVIF derivatives are tracked; `images/*.jpg` originals stay local and are git-ignored.
 
 ## Look and behaviour
 

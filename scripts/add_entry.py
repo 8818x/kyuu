@@ -128,12 +128,11 @@ def dims(path):
 
 
 def crop_3x2(src):
-    """The centred 3:2 window both derivatives are cut from.
+    """The centred 3:2 window every derivative is cut from.
 
-    Both formats must be cut from the same window: when the thumbnail was scaled straight
-    from the square original while the display was cropped to 3:2, the same plate wore two
-    different compositions, and an AVIF thumb (400x400) and its WebP sibling (400x266) gave
-    the archive two different tile heights in two different browsers.
+    Every width of one photo must come from this same window: when the thumbnail was scaled
+    straight from the square original while the display was cropped to 3:2, the same plate wore
+    two different compositions in two places on the page.
     """
     w, h = dims(src)
     if w * 2 >= h * 3:
@@ -144,33 +143,14 @@ def crop_3x2(src):
     return cw, ch, (w - cw) // 2, (h - ch) // 2
 
 
-def make_display(src, dst, codec="webp"):
-    cw, ch, x, y = crop_3x2(src)
-    subprocess.run([
-        "ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
-        "-vf", f"crop={cw}:{ch}:{x}:{y},scale={DISPLAY_W}:{DISPLAY_H}:flags=lanczos",
-        *encode(codec, "82", AVIF_DISPLAY_CRF),
-        str(dst)
-    ], check=True)
-
-
-def make_thumb(src, dst, codec="webp"):
-    cw, ch, x, y = crop_3x2(src)
-    subprocess.run([
-        "ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
-        "-vf", f"crop={cw}:{ch}:{x}:{y},scale={THUMB_W}:{THUMB_H}:flags=lanczos",
-        *encode(codec, "82", AVIF_THUMB_CRF), str(dst)
-    ], check=True)
-
-
-# Sizes are set so nothing is ever upscaled where it is drawn.
-# The diary print is 844 CSS px wide on a 1440 screen and 1688 device px on a 2x display, so the
-# display derivative has to clear 1688: 1800 leaves headroom for a wide window and the lightbox.
-# An archive tile is 460 CSS px at three columns, and 920 device px on a 2x phone, so the
-# thumbnail clears the tile instead of being stretched 1.15x (2.3x on retina), which is what
-# made every tile look broken.
-DISPLAY_W, DISPLAY_H = 1800, 1200
-THUMB_W, THUMB_H = 880, 586
+# Three widths per kind, so srcset can hand a phone the file it can actually draw. The diary
+# print is 286 CSS px wide at 390 and the archive tile 130, while the lightbox is full-screen:
+# one 1800 file for every case meant a phone downloaded 6x the pixels it showed.
+#
+# AVIF only. In 2026 every browser this site supports decodes it, so a WebP fallback would be a
+# second copy of every photograph that nobody requests.
+DISPLAY_WIDTHS = (600, 1200, 1800)
+THUMB_WIDTHS = (240, 480, 880)
 
 # The thumbnail used to run at CRF 42 to stay smaller than its WebP sibling, which made the AVIF
 # the *lower* quality of the two (35.5 dB against WebP's 39.2 dB) — backwards. At CRF 32 it is
@@ -179,11 +159,27 @@ AVIF_DISPLAY_CRF = 28
 AVIF_THUMB_CRF = 32
 
 
-def encode(codec, quality, crf):
-    """Encoder flags for the derivative formats."""
-    if codec == "avif":
-        return ["-c:v", "libsvtav1", "-crf", str(crf), "-still-picture", "1", "-f", "avif"]
-    return ["-q:v", quality]
+def derivative_path(photo, kind, width):
+    return photo.with_name(f"{photo.stem}-{kind}-{width}.avif")
+
+
+def make_derivative(src, kind, width, crf):
+    """Cut the centred 3:2 window and encode one AVIF at `width` (height follows from 3:2)."""
+    dst = derivative_path(src, kind, width)
+    cw, ch, x, y = crop_3x2(src)
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
+        "-vf", f"crop={cw}:{ch}:{x}:{y},scale={width}:{width * 2 // 3}:flags=lanczos",
+        "-c:v", "libsvtav1", "-crf", str(crf), "-still-picture", "1", "-f", "avif",
+        str(dst)
+    ], check=True)
+    return dst
+
+
+def derivatives(photo):
+    """Every file one photo publishes: three display widths and three thumbnail widths."""
+    return ([make_derivative(photo, "display", w, AVIF_DISPLAY_CRF) for w in DISPLAY_WIDTHS]
+            + [make_derivative(photo, "thumb", w, AVIF_THUMB_CRF) for w in THUMB_WIDTHS])
 
 
 def maps_url(value):
@@ -293,10 +289,10 @@ def main():
     except ValueError:
         raise SystemExit(f"วันที่ไม่ถูกต้อง: {date}")
 
-    display = photo.with_name(photo.stem + "-display.webp")
-    thumb = photo.with_name(photo.stem + "-thumb.webp")
-    display_avif = display.with_suffix(".avif")
-    thumb_avif = thumb.with_suffix(".avif")
+    # The entry names the photo, not a width; app.js turns that into a srcset of all three.
+    # The largest file is stored so the row points at a real path anyone can open.
+    display = derivative_path(photo, "display", DISPLAY_WIDTHS[-1])
+    thumb = derivative_path(photo, "thumb", THUMB_WIDTHS[-1])
     block = add_entry_block(date, a.shop, a.type,
                             "images/" + display.name,
                             "images/" + thumb.name, maps_url(a.maps), a.note)
@@ -305,25 +301,21 @@ def main():
         print("DRY RUN")
         print("date:", date)
         print("photo:", photo)
-        print("display:", display)
-        print("thumb:", thumb)
-        print("display avif:", display_avif)
-        print("thumb avif:", thumb_avif)
         print(block)
+        for kind, widths in (("display", DISPLAY_WIDTHS), ("thumb", THUMB_WIDTHS)):
+            for w in widths:
+                print("will write:", derivative_path(photo, kind, w))
         return
 
     print("strip metadata:", "removed" if strip_metadata(photo) else "already clean")
-    make_display(photo, display)
-    make_thumb(photo, thumb)
-    make_display(photo, display_avif, "avif")
-    make_thumb(photo, thumb_avif, "avif")
+    for path in derivatives(photo):
+        print("wrote:", path.name)
     DATA.write_text(insert_entry(DATA.read_text(encoding="utf-8"), block), encoding="utf-8")
     added = register_type(a.type, a.label or a.type)
     version = bump_cache()
     print("added entry:", a.shop, date, a.type)
     print("registered new type:", added)
     print("cache version:", version)
-    print("display:", display)
 
 
 if __name__ == "__main__":
