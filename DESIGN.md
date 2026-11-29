@@ -227,7 +227,8 @@ so they read on the warm basemap. The binding mark 九 sits in a circle as a sta
   Hover deepens to `#10463f`.
 - **Tabs:** uppercase label, active gets ink text, a 3 px teal underline and a `-0.5°`
   tilt; 56 px minimum width, 48 px tall.
-- **Filters:** text plus a tabular count; active gets teal text and a 2 px underline.
+- **Filter:** one labelled select (`Dish` + `All · 036`), so six dish names and their counts
+  fit on a single row at every width instead of wrapping the masthead.
 
 ### Print and card
 - **Print mount:** cream sheet, 16 px padding with a 54 px chin, tape at the top centre,
@@ -242,7 +243,12 @@ dashed teal outline. Hover: the tile straightens and lifts 3 px.
 
 ### Map and sheet
 - **Ledger:** cream sheet, 1 px rule, rotated `-0.4°`, canvas on the left and list at 290 px.
-- **List:** surface ground, hairline separators, active row cream with an teal rule.
+- **List:** surface ground, hairline separators, active row cream with a teal rule. Each row
+  carries the shop and its most recent date — no tally, since the popup lists the visits.
+- **Visits:** the popup and the phone sheet show the tally in words (`023 visits`) and then
+  the dates as a two-column ledger. Past six dates the ledger collapses to the recent six
+  plus a `+17 earlier visits` button; a shop visited a hundred times never grows a wall of
+  rows.
 - **Marker:** one per site; a count badge when several places share an address.
 - **Popup:** cream slip, ink text, 1 px border.
 - **Sheet (phones):** cream panel with a dimming scrim, `aria-modal`, focus trapped while open,

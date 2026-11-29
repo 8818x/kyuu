@@ -86,19 +86,17 @@ input{caret-color:var(--accent)}
 .tab{appearance:none;border:0;border-bottom:3px solid transparent;background:none;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);min-height:48px;min-width:56px;padding:10px 6px;cursor:pointer;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
 .tab:hover,.tab[aria-pressed="true"]{color:var(--ink)}
 .tab[aria-pressed="true"]{border-bottom-color:var(--accent);transform:rotate(-.5deg)}
-.filter-row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:66px;flex-wrap:wrap;position:relative}
-/* a soft right edge tells the reader the strip continues off-screen */
-@media (max-width:600px){
-  .filter-row::after{content:"";position:absolute;top:0;right:0;bottom:0;width:34px;pointer-events:none;background:linear-gradient(to right,transparent,var(--ground))}
-}
-.map-filters{padding:0 0 18px}
-.map-filters .filter-row{min-height:0;padding:0 0 6px;border-bottom:1px solid var(--rule)}
-.stamp-filters{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
-.filter{appearance:none;background:none;border:0;border-bottom:2px solid transparent;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);min-height:44px;padding:8px 0;cursor:pointer;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
-.filter:hover{color:var(--ink)}
-.filter[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}
-.filter b{font-weight:400;color:var(--secondary);font-variant-numeric:tabular-nums;margin-left:8px}
-.filter[aria-pressed="true"] b{color:var(--accent)}
+.filter-row{display:flex;align-items:center;gap:20px;min-height:56px;flex-wrap:wrap;padding:6px 0}
+/* one labelled select: the dish, its count, and the current pick in a single control */
+.filter-pick{display:inline-flex;align-items:baseline;gap:10px;min-width:0;max-width:100%}
+.filter-pick-label{font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);white-space:nowrap}
+.filter-select{appearance:none;-webkit-appearance:none;background:var(--paper);color:var(--ink);border:1px solid var(--rule-strong);box-shadow:var(--shadow);border-radius:0;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;min-height:44px;max-width:min(58vw,340px);padding:0 32px 0 12px;cursor:pointer;text-overflow:ellipsis;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 17px) center,calc(100% - 12px) center;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.map-filters .filter-row{min-height:0;padding:0 0 8px;border-bottom:1px solid var(--rule);gap:12px}
+.map-filters .filter-select{min-height:40px}
+.filter-select:hover{border-color:var(--accent);color:var(--accent)}
+.filter-select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .filter-state{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 0 14px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);line-height:1.5}
 .filter-clear{appearance:none;background:none;border:0;border-bottom:1px solid var(--accent);padding:0 0 2px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--accent);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
 .filter-clear:hover{color:var(--accent-deep);border-color:var(--accent-deep)}
@@ -252,6 +250,15 @@ picture{display:contents}
 .leaflet-popup-content::-webkit-scrollbar-thumb{background:var(--rule-strong)}
 .leaflet-popup-content strong{font-family:var(--display);font-size:1.2rem;font-weight:400;display:block;margin:8px 0 2px}
 .leaflet-popup-content p{font-size:.875rem;color:var(--ink)}
+.leaflet-popup-content .visit-tally{font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);margin:4px 0 8px}
+/* the dates flow into two columns: 23 of them read as a short index, not a wall of rows */
+.visit-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;font-variant-numeric:tabular-nums}
+.visit-dates .date-stamp{font-size:var(--meta-size);letter-spacing:var(--track-meta);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* collapsed to the recent few: the rest stay in the DOM for the button, not on the screen */
+.visit-dates.is-collapsed .date-stamp:nth-child(n+7){display:none}
+.visit-more{appearance:none;background:none;border:0;border-bottom:1px solid var(--accent);padding:4px 0 2px;margin-top:8px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);color:var(--accent);cursor:pointer;min-height:36px;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
+.visit-more:hover{color:var(--accent-deep);border-color:var(--accent-deep)}
+.visit-more:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .leaflet-popup-content .visit-block{border-top:1px solid var(--rule);padding-top:10px;margin-top:10px}
 .leaflet-popup-content .visit-block:first-child{border-top:0;padding-top:0;margin-top:0}
 .leaflet-popup-content .visit-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -274,6 +281,8 @@ body.sheet-open{overflow:hidden}
 .sheet-grip span{display:block;width:44px;height:3px;margin:auto;background:var(--rule-strong)}
 .sheet-close{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;appearance:none;border:0;background:none;color:var(--secondary);cursor:pointer}
 .sheet-shop{font-family:var(--display);font-size:1.7rem;line-height:1.15;font-weight:400;margin:14px 0 4px;padding-right:44px}
+.sheet-date{font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary)}
+#sheet-note .visit-dates{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 16px;margin-top:12px}
 .sheet-note{margin-top:16px;line-height:1.65}
 .sheet-visit{border-top:1px solid var(--rule);padding-top:12px;margin-top:12px}
 .sheet-visit:first-child{border-top:0;padding-top:0;margin-top:0}
@@ -290,7 +299,7 @@ body.sheet-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .feature{animation:none}
-  .sheet,.sheet-detail,.binding-mark,.wordmark,.tab,.filter,.ink-link,.archive-back,.archive-more,.archive-mat img,.place-row,.next-plate,.next-plate-thumb img{transition:none}
+  .sheet,.sheet-detail,.binding-mark,.wordmark,.tab,.filter-select,.ink-link,.archive-back,.archive-more,.archive-mat img,.place-row,.next-plate,.next-plate-thumb img{transition:none}
   .feature.is-entering .plate-photo,.feature.is-entering .plate-side,.feature.is-leaving .plate-side{animation:none}
   .archive-tile:hover .archive-mat img,.binding:hover .binding-mark{transform:none}
 }
@@ -331,13 +340,10 @@ body.sheet-open{overflow:hidden}
   .wordmark{font-size:1.35rem}
   .page-tabs{gap:16px}
   .tab{font-size:var(--meta-size);letter-spacing:var(--track-label);min-height:48px}
-  .filter-row{min-height:60px;gap:10px}
-  .filter{font-size:var(--meta-size)}
-  /* filters stay on one line and scroll horizontally, so the masthead keeps a
-     constant height on narrow screens */
-  .stamp-filters{flex-wrap:nowrap;overflow-x:auto;gap:20px;padding-bottom:2px;scrollbar-width:none}
-  .stamp-filters::-webkit-scrollbar{display:none}
-  .filter,.tab{white-space:nowrap}
+  .filter-row{min-height:52px;gap:10px;padding:4px 0 6px}
+  .filter-pick{gap:8px}
+  .filter-select{max-width:calc(100vw - var(--rail) - 96px);min-height:40px;padding:0 28px 0 10px}
+  .tab{white-space:nowrap}
   .content{padding-top:26px;padding-bottom:72px}
   .feature{grid-template-columns:1fr;gap:22px;min-height:0}
   .plate-photo{height:auto;max-height:none}

@@ -852,20 +852,64 @@ function highlightShop(id) {
   });
 }
 
-function visitBlocks(group, className, includeStamp = true) {
+/* A ledger of every date stops working once a shop has been visited often: 23 dates already
+   scroll, and 100 would bury the shop name. Show the recent few, and let the reader ask for
+   the rest in place. */
+const RECENT_VISITS = 6;
+
+function visitDates(group) {
+  const wrap = document.createElement("div");
+  const grid = document.createElement("div");
+  grid.className = "visit-dates";
+  group.visits.forEach(({ entry }) => grid.appendChild(makeDateStamp(entry.date)));
+  wrap.appendChild(grid);
+
+  const hiddenCount = group.visits.length - RECENT_VISITS;
+  if (hiddenCount > 0) {
+    grid.dataset.collapsed = "true";
+    grid.classList.add("is-collapsed");
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "visit-more";
+    more.textContent = "+" + hiddenCount + " earlier " + (hiddenCount === 1 ? "visit" : "visits");
+    more.setAttribute("aria-expanded", "false");
+    more.addEventListener("click", () => {
+      const collapsed = grid.dataset.collapsed === "true";
+      grid.dataset.collapsed = String(!collapsed);
+      grid.classList.toggle("is-collapsed", !collapsed);
+      more.setAttribute("aria-expanded", String(collapsed));
+      more.textContent = collapsed
+        ? "Show fewer"
+        : "+" + hiddenCount + " earlier " + (hiddenCount === 1 ? "visit" : "visits");
+    });
+    wrap.appendChild(more);
+  }
+  return wrap;
+}
+
+function visitNotes(group, className) {
+  const noted = group.visits.filter(({ entry }) => noteText(entry));
+  if (!noted.length) return null;
   const holder = document.createElement("div");
-  group.visits.forEach(({ entry }) => {
+  noted.forEach(({ entry }) => {
     const block = document.createElement("div");
     block.className = className;
     const meta = document.createElement("div");
     meta.className = "visit-meta";
-    if (includeStamp) meta.append(makeDateStamp(entry.date), makeStamp(entry));
-    else meta.append(makeDateStamp(entry.date));
+    meta.append(makeDateStamp(entry.date), makeStamp(entry));
     block.appendChild(meta);
     appendNote(block, entry, "visit-note");
     holder.appendChild(block);
   });
   return holder;
+}
+
+function visitTally(group) {
+  const count = group.visits.length;
+  const tally = document.createElement("div");
+  tally.className = "visit-tally";
+  tally.textContent = pad(count) + (count === 1 ? " visit" : " visits");
+  return tally;
 }
 
 function popupFor(group) {
@@ -874,8 +918,10 @@ function popupFor(group) {
   title.lang = "th";
   title.textContent = group.shop;
   box.appendChild(title);
-  // The dates below are the visits; a tally above them only repeats their length.
-  box.appendChild(visitBlocks(group, "visit-block", false));
+  box.appendChild(visitTally(group));
+  box.appendChild(visitDates(group));
+  const noted = visitNotes(group, "visit-block");
+  if (noted) box.appendChild(noted);
   const withMaps = group.visits.find(({ entry }) => entry.maps);
   if (withMaps) box.appendChild(makeMapsLink(withMaps.entry.maps));
   return box;
@@ -1094,8 +1140,12 @@ function openSheet(group, trigger) {
   const sheetShop = $("sheet-shop");
   sheetShop.lang = "th";
   sheetShop.textContent = group.shop;
+  $("sheet-date").textContent = pad(count) + (count === 1 ? " visit" : " visits");
   const noteBox = $("sheet-note");
-  noteBox.replaceChildren(visitBlocks(group, "sheet-visit", false));
+  const parts = [visitDates(group)];
+  const noted = visitNotes(group, "sheet-visit");
+  if (noted) parts.push(noted);
+  noteBox.replaceChildren(...parts);
   const withMaps = group.visits.find(({ entry }) => entry.maps);
   const link = $("sheet-link");
   if (withMaps) { link.href = withMaps.entry.maps; link.hidden = false; }
@@ -1153,32 +1203,25 @@ $("filter-clear").addEventListener("click", () => setFilter(filters[0]));
 
 /* ---------- Filters and routing ---------- */
 
-const filterButtons = filters.map((label) => {
-  const b = document.createElement("button");
-  b.className = "filter";
-  b.type = "button";
-  b.dataset.filter = label;
-  b.addEventListener("click", () => setFilter(label));
-  return b;
-});
-
+/* Six dish names with counts did not fit on one line, so the strip wrapped and pushed the
+   page down. A select holds the same information in one row at every width. */
 function updateFilters() {
   const counts = {
     All: entries.length,
     ...Object.fromEntries(recordTypes.map((t) => [t, entries.filter((e) => typesOf(e).includes(t)).length]))
   };
   if (counts[activeFilter] === 0 && activeFilter !== filters[0]) activeFilter = filters[0];
-  filterButtons.forEach((b) => {
-    const label = filters.find((f) => f === b.dataset.filter);
-    b.innerHTML = "";
-    b.appendChild(document.createTextNode(dishLabel(label)));
-    const n = document.createElement("b");
-    n.textContent = pad(counts[label]);
-    b.appendChild(n);
-    b.hidden = counts[label] === 0 && label !== filters[0];
-    b.setAttribute("aria-pressed", String(b.dataset.filter === activeFilter));
-    b.setAttribute("aria-label", dishLabel(label) + ", " + counts[label] + (counts[label] === 1 ? " entry" : " entries"));
-  });
+  const options = filters
+    .filter((label) => label === filters[0] || counts[label] > 0)
+    .map((label) => {
+      const option = document.createElement("option");
+      option.value = label;
+      option.textContent = dishLabel(label) + " · " + pad(counts[label]);
+      option.selected = label === activeFilter;
+      return option;
+    });
+  filterBox.replaceChildren(...options);
+  filterBox.value = activeFilter;
 }
 
 function setFilter(label, rerender = true) {
@@ -1231,7 +1274,11 @@ function syncLayout() {
   const content = document.querySelector(".content");
   if (masthead && content) {
     const top = parseFloat(getComputedStyle(content).paddingTop) || 0;
-    const offset = Math.round(masthead.offsetHeight + top + 24);
+    // Everything stacked above the ledger has to be counted, or the map runs past the fold:
+    // the masthead, the dish filter row (which lives inside the map panel), and the gutter.
+    const row = document.querySelector('.filter-row');
+    const rowH = row && row.offsetParent !== null ? row.offsetHeight : 0;
+    const offset = Math.round(masthead.offsetHeight + rowH + top + 24);
     document.documentElement.style.setProperty("--map-offset", offset + "px");
   }
   syncFilterPlacement();
@@ -1311,7 +1358,7 @@ window.addEventListener("resize", () => {
 /* ---------- boot ---------- */
 
 tabsBox.append(...tabButtons);
-filterBox.append(...filterButtons);
+filterBox.addEventListener("change", () => setFilter(filterBox.value));
 ledgerList.dataset.expanded = isPhone() ? "false" : "true";
 updateFilters();
 if (!location.hash) history.replaceState(null, "", "#/diary");
