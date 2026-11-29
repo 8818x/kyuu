@@ -302,12 +302,7 @@ body.sheet-open{overflow:hidden}
   .binding-mark{width:30px;height:30px}
   .binding-number{font-size:var(--meta-size)}
   .masthead{padding-top:20px}
-  /* wordmark and theme picker share the first line; tabs wrap under them so nothing
-     pushes the page wider than the viewport */
-  .masthead-row{align-items:center;gap:10px 12px;flex-wrap:wrap}
-  .page-tabs{order:3;flex-basis:100%;margin-left:0;justify-content:flex-start}
-  .theme-slot{order:2;margin-left:auto}
-  .theme-picker{min-height:44px;padding:0 24px 0 8px;font-size:var(--meta-size)}
+  .masthead-row{align-items:center;gap:12px}
   .wordmark{font-size:1.35rem}
   .page-tabs{gap:16px}
   .tab{font-size:var(--meta-size);letter-spacing:var(--track-label);min-height:48px}

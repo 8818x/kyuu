@@ -1,8 +1,6 @@
 # Kyuu
 
-A personal photo diary of meals out. The mark is 九 (nine), read "Kyuu". Built as a static site — HTML, CSS, vanilla JavaScript, Leaflet, GitHub Pages. No build step, no packages.
-
-Eight themes ship with the site: Paper (the base), Aurora, Japandi, Vaporwave, Bento, Kawaii, Scrapbook and Glass. Pick one from the masthead; the choice persists per browser. Adding a theme means editing `themes.css` — see docs/themes.md.
+A personal photo diary of meals out. The mark is 九 (nine), read "Kyuu". Built as a static site — HTML, one CSS file, vanilla JavaScript, Leaflet, GitHub Pages. No build step, no packages.
 
 ## Add a plate
 

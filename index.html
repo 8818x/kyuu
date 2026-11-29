@@ -6,18 +6,7 @@
   <title>Kyuu</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <script>
-    // Set the theme before the first paint so a saved choice never flashes the default.
-    (function () {
-      try {
-        var saved = localStorage.getItem("kyuu-theme");
-        if (saved) document.documentElement.setAttribute("data-theme", saved);
-      } catch (e) { /* private mode: keep the default */ }
-    })();
-  </script>
-  <link rel="stylesheet" href="styles.css?v=163">
-  <link rel="stylesheet" href="themes.css?v=163">
-  <link rel="stylesheet" href="theme-layouts.css?v=163">
+  <link rel="stylesheet" href="styles.css?v=160">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -37,19 +26,6 @@
     <header class="masthead">
       <div class="masthead-row">
         <a class="wordmark" href="#/diary">Kyuu</a>
-        <label class="theme-slot" for="theme-picker">
-          <span class="visually-hidden">Theme</span>
-          <select id="theme-picker" class="theme-picker">
-            <option value="paper">Paper</option>
-            <option value="aurora">Aurora</option>
-            <option value="japandi">Japandi</option>
-            <option value="vaporwave">Vaporwave</option>
-            <option value="bento">Bento</option>
-            <option value="kawaii">Kawaii</option>
-            <option value="scrapbook">Scrapbook</option>
-            <option value="glass">Glass</option>
-          </select>
-        </label>
         <nav id="tabs" class="page-tabs" aria-label="View"></nav>
       </div>
       <div class="filter-row">
@@ -124,7 +100,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="data/entries.js?v=163"></script>
-  <script src="app.js?v=163"></script>
+  <script src="data/entries.js?v=160"></script>
+  <script src="app.js?v=160"></script>
 </body>
 </html>
