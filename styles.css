@@ -152,8 +152,13 @@ picture{display:contents}
 .plate-side{position:relative;display:block;margin-top:0;padding:clamp(18px,2.4vw,30px);height:auto;align-self:start;text-align:left;background:var(--paper);border:1px solid var(--rule);box-shadow:var(--shadow);transform:rotate(1.4deg)}
 .plate-side::before{content:"";position:absolute;top:-9px;right:24px;width:62px;height:20px;transform:rotate(4deg);background:linear-gradient(180deg,var(--tape),var(--tape-strong))}
 .plate-head{max-width:none;justify-self:start;text-align:left}
+/* Two facts, two lines: the plate number and its dish read together, the date sits under them. */
 .plate-meta{display:flex;flex-wrap:wrap;justify-content:flex-start;flex-direction:column;align-items:baseline;gap:3px;margin:clamp(14px,2vw,20px) 0 0;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);line-height:1.5}
+/* A flex row would trim the spaces around the middot; a plain line keeps them. */
+.plate-line{display:block;color:var(--accent)}
 .plate-meta .plate-no{color:var(--accent)}
+.plate-meta .plate-sep{color:var(--secondary)}
+.plate-meta .plate-dish{color:var(--accent)}
 .plate-rest::before{content:none}
 .plate-action{appearance:none;background:none;border:0;border-bottom:1px solid var(--accent);padding:6px 0;margin-top:14px;align-self:flex-start;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--accent);cursor:pointer;min-height:44px;transition:color var(--t-fast) ease,border-color var(--t-fast) ease}
 .plate-action:hover{color:var(--accent-deep);border-color:var(--accent-deep)}

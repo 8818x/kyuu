@@ -372,18 +372,34 @@ function makeFeatured(item, list, isEntering) {
   title.textContent = entry.shop || "Untitled";
   const meta = document.createElement("p");
   meta.className = "plate-meta";
+  // The plate number and the dish are the same fact about the same plate, so they share a line;
+  // the date is the other fact, and gets its own.
+  const line = document.createElement("span");
+  line.className = "plate-line";
   const no = document.createElement("span");
   no.className = "plate-no";
   no.textContent = "PLATE " + plateNumber(entry);
-  meta.appendChild(no);
-  const bits = [formatDate(entry.date), dishLabel(typesOf(entry))].filter(Boolean);
-  if (bits.length) {
+  line.appendChild(no);
+  const dish = dishLabel(typesOf(entry));
+  if (dish) {
+    const sep = document.createElement("span");
+    sep.className = "plate-sep";
+    sep.textContent = " · ";
+    const name = document.createElement("span");
+    name.className = "plate-dish";
+    name.textContent = dish;
+    line.append(sep, name);
+  }
+  meta.appendChild(line);
+  const date = formatDate(entry.date);
+  if (date) {
     const rest = document.createElement("span");
     rest.className = "plate-rest";
-    rest.textContent = bits.join(" · ");
+    rest.textContent = date;
     meta.appendChild(rest);
   }
-  meta.setAttribute("aria-label", "PLATE " + plateNumber(entry) + (bits.length ? " · " + bits.join(" · ") : ""));
+  meta.setAttribute("aria-label",
+    ["PLATE " + plateNumber(entry), dish, date].filter(Boolean).join(" · "));
   head.append(title, meta);
   const onMap = makeOnMapButton(entry, index);
   if (onMap) head.appendChild(onMap);
@@ -1159,7 +1175,7 @@ function renderShopList() {
   if (!list.length) {
     shopItemsBox.replaceChildren(emptyState(
       entries.length ? "No places for this dish." : "No places yet.",
-      activeFilter !== filters[0] ? "Show all dishes" : null,
+      activeFilter !== filters[0] ? "Show all plates" : null,
       () => setFilter(filters[0])
     ));
   } else {
@@ -1515,7 +1531,7 @@ function filterTriggerContent(label, counts) {
     filterCurrent.appendChild(glyph);
   }
   const name = document.createElement("span");
-  name.textContent = label === filters[0] ? "All dishes" : dishLabel(label);
+  name.textContent = label === filters[0] ? "All plates" : dishLabel(label);
   const count = document.createElement("span");
   count.className = "filter-count";
   count.textContent = pad(counts[label]);
@@ -1538,7 +1554,7 @@ function makeFilterRow(label, counts) {
   }
   const name = document.createElement("span");
   name.className = "filter-option-name";
-  name.textContent = label === filters[0] ? "All dishes" : dishLabel(label);
+  name.textContent = label === filters[0] ? "All plates" : dishLabel(label);
   const count = document.createElement("span");
   count.className = "filter-option-count";
   count.textContent = pad(counts[label]);

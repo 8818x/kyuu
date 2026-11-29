@@ -251,9 +251,11 @@ so they read on the warm basemap. The binding mark 九 sits in a circle as a sta
   Hover deepens to `#10463f`.
 - **Tabs:** uppercase label, active gets ink text, a 3 px teal underline and a `-0.5°`
   tilt; 56 px minimum width, 48 px tall.
-- **Filter:** a drawn control, not a native `<select>`. The trigger is a cream slip with the
-  dish glyph, its name and its plate count; opening it drops a second slip of hairline rows,
-  one per dish with a plate, each carrying the same glyph and a tabular count. Keyboard:
+- **Filter:** a drawn control, not a native `<select>`. Its label is **Plates**, never "Dish":
+  the dish is a kind, but what a visitor is filtering and counting is plates, and the product
+  already speaks in `PLATE 036` and `036 PLATES`. The trigger is a cream slip with the dish
+  glyph, its name and its plate count; opening it drops a second slip of hairline rows, one per
+  dish with a plate, each carrying the same glyph and a tabular count. Keyboard:
   `ArrowDown`/`ArrowUp` open and move, `Home`/`End` jump, `Escape` closes and returns focus,
   `Tab` closes. Six dish names and their counts fit one row at every width.
 
