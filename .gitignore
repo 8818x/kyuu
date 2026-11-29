@@ -4,3 +4,4 @@ node_modules/
 images/*.jpg
 scripts/__pycache__/
 *.pyc
+.palette-preview.html
