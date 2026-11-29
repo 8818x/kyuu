@@ -22,6 +22,7 @@
   --photo-well:#e6d9c2;
   --error:#f4e0d2;
   --tape:rgba(214,198,148,.85);
+  --tape-strong:rgba(198,180,128,.7);
   --tape-edge:rgba(255,255,255,.6);
   --pin:#fffdf7;
   --shadow:0 1px 0 rgba(80,64,44,.25),0 10px 24px -18px rgba(80,64,44,.55);
@@ -63,7 +64,7 @@ input{caret-color:var(--accent)}
 *::-webkit-scrollbar-thumb{background:var(--rule-strong);border:2px solid var(--ground)}
 
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;margin:-1px;padding:0;clip-path:inset(50%)}
-.skip-link{position:fixed;left:calc(var(--rail) + 12px);top:-70px;z-index:3000;background:var(--accent);color:var(--paper);font-family:var(--label);font-size:.8rem;letter-spacing:.1em;padding:12px 18px;text-decoration:none}
+.skip-link{position:fixed;left:calc(var(--rail) + 12px);top:-70px;z-index:3000;background:var(--accent);color:var(--paper);font-family:var(--label);font-size:var(--meta-size);letter-spacing:.1em;padding:12px 18px;text-decoration:none}
 .skip-link:focus{top:12px}
 
 /* left rail */
@@ -117,7 +118,7 @@ input{caret-color:var(--accent)}
 .feature{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:clamp(20px,3.4vw,54px);align-items:start;min-height:0}
 /* a plate is a print mounted on a sheet and taped to the page */
 .plate{position:relative;margin:0;display:block;padding:16px 16px 54px;background:var(--pin);box-shadow:var(--shadow);transform:rotate(-1.2deg)}
-.plate::after{content:"";position:absolute;top:-12px;left:50%;margin-left:-52px;width:104px;height:28px;transform:rotate(-3.5deg);background:linear-gradient(180deg,var(--tape),rgba(198,180,128,.7));border-left:1px solid var(--tape-edge);border-right:1px solid var(--tape-edge)}
+.plate::after{content:"";position:absolute;top:-12px;left:50%;margin-left:-52px;width:104px;height:28px;transform:rotate(-3.5deg);background:linear-gradient(180deg,var(--tape),var(--tape-strong));border-left:1px solid var(--tape-edge);border-right:1px solid var(--tape-edge)}
 /* photoNode() wraps each photo in a <picture>; contents keeps the img's own rules in charge. */
 picture{display:contents}
 .plate-photo{display:block;width:100%;height:auto;background:var(--photo-well)}
@@ -126,7 +127,7 @@ picture{display:contents}
 .plate.is-missing .plate-missing{display:block;font-family:var(--label);font-size:.75rem;letter-spacing:.14em;color:var(--secondary);padding:24px;text-align:center}
 /* the writing sits on its own index card, taped at the top right */
 .plate-side{position:relative;display:block;margin-top:clamp(14px,2vw,28px);padding:clamp(18px,2.4vw,30px);height:auto;align-self:start;text-align:left;background:var(--paper);border:1px solid var(--rule);box-shadow:var(--shadow);transform:rotate(1.4deg)}
-.plate-side::before{content:"";position:absolute;top:-9px;right:24px;width:62px;height:20px;transform:rotate(4deg);background:linear-gradient(180deg,rgba(214,198,148,.8),rgba(198,180,128,.65))}
+.plate-side::before{content:"";position:absolute;top:-9px;right:24px;width:62px;height:20px;transform:rotate(4deg);background:linear-gradient(180deg,var(--tape),var(--tape-strong))}
 .plate-head{max-width:none;justify-self:start;text-align:left}
 .plate-meta{display:flex;flex-wrap:wrap;justify-content:flex-start;flex-direction:column;align-items:baseline;gap:3px;margin:clamp(14px,2vw,20px) 0 0;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);line-height:1.5}
 .plate-meta .plate-no{color:var(--accent)}
@@ -163,7 +164,7 @@ picture{display:contents}
    which is what makes the board read as pinned rather than ruled. */
 .archive-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
 .archive-tile{position:relative;appearance:none;background:var(--pin);border:0;padding:8px 8px 14px;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow);transform:rotate(-.7deg)}
-.archive-tile::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-26px;width:52px;height:16px;transform:rotate(-2deg);background:linear-gradient(180deg,var(--tape),rgba(198,180,128,.7))}
+.archive-tile::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-26px;width:52px;height:16px;transform:rotate(-2deg);background:linear-gradient(180deg,var(--tape),var(--tape-strong))}
 .archive-tile:nth-child(3n+1){transform:rotate(-1.6deg)}
 .archive-tile:nth-child(3n+2){transform:rotate(.8deg)}
 .archive-tile:nth-child(3n+3){transform:rotate(-.6deg)}
@@ -233,7 +234,7 @@ picture{display:contents}
 .map-pin{background:none;border:0}
 .map-pin svg{display:block}
 .pin-wrap{position:relative;display:block}
-.pin-count{position:absolute;top:-4px;right:-6px;min-width:17px;height:17px;padding:0 3px;display:grid;place-items:center;background:var(--paper);color:var(--accent);border:1px solid var(--accent);font-family:var(--label);font-size:.68rem;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.pin-count{position:absolute;top:-4px;right:-6px;min-width:17px;height:17px;padding:0 3px;display:grid;place-items:center;background:var(--paper);color:var(--accent);border:1px solid var(--accent);font-family:var(--label);font-size:var(--meta-size);font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
 .site-list{display:flex;flex-direction:column;gap:2px;margin-top:8px;min-width:180px}
 .site-choice{appearance:none;background:none;border:0;border-top:1px solid var(--rule);padding:10px 0;text-align:left;font-family:var(--display);font-size:1.02rem;line-height:1.35;color:var(--ink);cursor:pointer;min-height:44px;transition:color var(--t-fast) ease}
 .site-choice:hover{color:var(--accent)}
@@ -250,7 +251,7 @@ picture{display:contents}
 .leaflet-popup-content::-webkit-scrollbar{width:6px}
 .leaflet-popup-content::-webkit-scrollbar-thumb{background:var(--rule-strong)}
 .leaflet-popup-content strong{font-family:var(--display);font-size:1.2rem;font-weight:400;display:block;margin:8px 0 2px}
-.leaflet-popup-content p{font-size:.94rem;color:var(--ink)}
+.leaflet-popup-content p{font-size:.875rem;color:var(--ink)}
 .leaflet-popup-content .visit-count{font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-wide);color:var(--secondary);margin:6px 0 10px}
 .leaflet-popup-content .visit-block{border-top:1px solid var(--rule);padding-top:10px;margin-top:10px}
 .leaflet-popup-content .visit-block:first-child{border-top:0;padding-top:0;margin-top:0}
@@ -295,7 +296,7 @@ body.sheet-open{overflow:hidden}
 }
 
 @media (max-width:900px){
-  .map-ledger{grid-template-columns:260px minmax(0,1fr)}
+  .map-ledger{grid-template-columns:minmax(0,1fr) 260px}
   .feature{grid-template-columns:1fr;gap:20px;min-height:0}
   .plate{padding:12px 12px 40px}
   .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -347,7 +348,8 @@ body.sheet-open{overflow:hidden}
   .archive-caption{padding-top:10px;font-size:var(--meta-size);letter-spacing:var(--track-meta);line-height:1.6}
   .archive-bar{margin-bottom:22px}
   .map-ledger{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100svh - var(--map-offset,190px));min-height:440px}
-  .ledger-list{border-right:0;border-bottom:1px solid var(--rule)}
+  .ledger-list{order:1;border-left:0;border-bottom:1px solid var(--rule)}
+  .map-area{order:2}
   .list-toggle{min-height:48px;padding:12px 14px;cursor:pointer}
   .list-body{display:none}
   .ledger-list[data-expanded="true"] .list-body{display:flex;max-height:190px}

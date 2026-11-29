@@ -13,6 +13,10 @@ colors:
   rule-strong: "#b3a084"
   photo-well: "#e6d9c2"
   error: "#f4e0d2"
+  tape: "rgba(214,198,148,.85)"
+  tape-strong: "rgba(198,180,128,.7)"
+  tape-edge: "rgba(255,255,255,.6)"
+  shadow: "0 1px 0 rgba(80,64,44,.25), 0 10px 24px -18px rgba(80,64,44,.55)"
 typography:
   display:
     fontFamily: "Sriracha, 'Plex Thai', cursive"
@@ -31,6 +35,41 @@ typography:
     fontSize: "0.75rem"
     lineHeight: 1.5
     letterSpacing: "0.10em"
+  annotation:
+    fontFamily: "'Plex Thai', Arial, sans-serif"
+    fontWeight: 400
+    fontSize: "1.12rem"
+    lineHeight: 1.8
+  body-small:
+    fontFamily: "'Plex Thai', Arial, sans-serif"
+    fontWeight: 400
+    fontSize: "0.875rem"
+    lineHeight: 1.5
+  wordmark:
+    fontFamily: "Sriracha, 'Plex Thai', cursive"
+    fontWeight: 400
+    fontSize: "1.9rem"
+    lineHeight: 1.1
+  wordmark-phone:
+    fontFamily: "Sriracha, 'Plex Thai', cursive"
+    fontWeight: 400
+    fontSize: "1.35rem"
+    lineHeight: 1.1
+  shop-name-mobile:
+    fontFamily: "Sriracha, 'Plex Thai', cursive"
+    fontWeight: 400
+    fontSize: "clamp(1.6rem, 7vw, 2.2rem)"
+    lineHeight: 1.12
+  place-name:
+    fontFamily: "'Plex Thai', Arial, sans-serif"
+    fontWeight: 400
+    fontSize: "1.05rem"
+    lineHeight: 1.35
+  popup-title:
+    fontFamily: "Sriracha, 'Plex Thai', cursive"
+    fontWeight: 400
+    fontSize: "1.2rem"
+    lineHeight: 1.3
   tracking-tiers:
     wide: "0.16em"
     label: "0.10em"
