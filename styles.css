@@ -231,9 +231,6 @@ picture{display:contents}
 .ledger-list{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--surface);border-right:1px solid var(--rule)}
 .list-toggle{display:flex;align-items:baseline;justify-content:space-between;gap:12px;appearance:none;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:default;padding:16px 18px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink)}
 .list-toggle:disabled{opacity:1}
-.map-outliers{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--rule);font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);line-height:1.5}
-.map-outlier-btn{appearance:none;background:none;border:0;border-bottom:1px solid var(--accent);padding:0 0 2px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--accent);cursor:pointer;transition:color var(--t-fast) ease,border-color var(--t-fast) ease;min-height:44px;display:inline-flex;align-items:center}
-.map-outlier-btn:hover{color:var(--accent-deep);border-color:var(--accent-deep)}
 /* Leaflet controls, squared to the page and thumb-sized on touch */
 .leaflet-bar.leaflet-control-zoom{border:1px solid var(--rule);border-radius:0;box-shadow:none}
 .leaflet-bar.leaflet-control-zoom a{width:36px;height:36px;line-height:34px;border-radius:0;border-bottom:1px solid var(--rule);background:var(--paper);color:var(--ink);font-family:var(--label);font-size:1.1rem}
@@ -295,6 +292,10 @@ picture{display:contents}
 /* the popup reads as a small record card, not a list of small caps */
 .visit-tally{font-family:var(--body);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);margin:6px 0 14px}
 .visit-latest{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+/* A lone visit has no label above it, so it needs no rule of its own: the line before Google
+   Maps is the only rule, instead of two with an empty band between them. */
+.visit-latest.is-single{border-top:0;border-bottom:0;padding:2px 0 0;justify-content:flex-start}
+.visit-latest.is-single time{font-size:1rem}
 .visit-latest-label{font-family:var(--body);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary)}
 .visit-latest time{font-family:var(--body);font-size:1rem;color:var(--ink);font-variant-numeric:tabular-nums}
 .visit-history[data-collapsed="true"] .visit-years{display:none}
@@ -309,6 +310,9 @@ picture{display:contents}
 .visit-toggle-mark{width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);transition:transform var(--t-fast) ease}
 .visit-toggle[aria-expanded="true"] .visit-toggle-mark{transform:rotate(-135deg)}
 .maps-action{border-top:1px solid var(--rule);margin-top:16px;padding-top:12px}
+/* with a single visit the rule above is the only divider, so the Maps action does not need a
+   second one 12px below it */
+.visit-card > .visit-latest.is-single + .maps-action{margin-top:14px}
 .maps-link{display:inline-flex;align-items:center;gap:8px;border-bottom:0;color:var(--accent);font-family:var(--body);letter-spacing:var(--track-meta);text-transform:none;min-height:40px}
 .maps-link svg{flex:none}
 .maps-link:hover{color:var(--accent-deep)}

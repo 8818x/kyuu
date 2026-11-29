@@ -989,18 +989,26 @@ function visitDateRow(iso) {
   return row;
 }
 
+/* With several visits the date needs the word "Latest visit" to say which one it is. A lone
+   visit has nothing to disambiguate, so it drops the label and reads as one statement. */
 function latestVisit(group) {
   const latest = group.visits[0];
   if (!latest) return null;
   const block = document.createElement("div");
   block.className = "visit-latest";
-  const label = document.createElement("span");
-  label.className = "visit-latest-label";
-  label.textContent = group.visits.length > 1 ? "Latest visit" : "Visited";
+  const many = group.visits.length > 1;
+  if (many) {
+    const label = document.createElement("span");
+    label.className = "visit-latest-label";
+    label.textContent = "Latest visit";
+    block.appendChild(label);
+  } else {
+    block.classList.add("is-single");
+  }
   const when = document.createElement("time");
   when.dateTime = latest.entry.date || "";
   when.textContent = formatDate(latest.entry.date);
-  block.append(label, when);
+  block.appendChild(when);
   return block;
 }
 
@@ -1097,6 +1105,8 @@ function visitTally(group) {
   return tally;
 }
 
+/* One visit needs no tally and no label: "001 visit" over "Visited Apr 2, 2026" says the same
+   thing twice, and the zero-padded singular reads like a machine. A single visit is one line. */
 function popupFor(group) {
   const box = document.createElement("div");
   box.className = "visit-card";
@@ -1104,7 +1114,7 @@ function popupFor(group) {
   title.lang = "th";
   title.textContent = group.shop;
   box.appendChild(title);
-  box.appendChild(visitTally(group));
+  if (group.visits.length > 1) box.appendChild(visitTally(group));
   const latest = latestVisit(group);
   if (latest) box.appendChild(latest);
   const history = visitHistory(group);
@@ -1185,22 +1195,17 @@ function renderShopList() {
   updateMapMarkers();
 }
 
-let mapFocus = "cluster";
-let mapOutliers = [];
-
 /* Picks the densest group of places so the map opens where the diary actually is,
    instead of zooming out to fit a lone holiday entry. */
 function clusterPoints(points, radius = 0.02) {
-  if (!points.length) return { cluster: [], outliers: [] };
+  if (!points.length) return [];
   let best = null;
   points.forEach((point) => {
     const near = points.filter((other) =>
       Math.abs(other[0] - point[0]) <= radius && Math.abs(other[1] - point[1]) <= radius);
-    if (!best || near.length > best.near.length) best = { near };
+    if (!best || near.length > best.length) best = near;
   });
-  const cluster = best.near;
-  const outliers = points.filter((point) => !cluster.includes(point));
-  return { cluster, outliers };
+  return best || [];
 }
 
 function fitMapTo(points, animate = true) {
@@ -1210,27 +1215,6 @@ function fitMapTo(points, animate = true) {
     maxZoom: 15,
     animate: animate && !prefersReducedMotion()
   });
-}
-
-function renderMapOutliers() {
-  const box = $("map-outliers");
-  if (!box) return;
-  const count = mapOutliers.length;
-  box.hidden = count === 0;
-  if (!count) { box.replaceChildren(); return; }
-  const text = document.createElement("span");
-  text.textContent = count === 1
-    ? "1 place sits outside this area"
-    : count + " places sit outside this area";
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "map-outlier-btn";
-  btn.textContent = mapFocus === "outliers" ? "Back to the main area" : "Show";
-  btn.addEventListener("click", () => {
-    mapFocus = mapFocus === "outliers" ? "cluster" : "outliers";
-    updateMapMarkers();
-  });
-  box.replaceChildren(text, btn);
 }
 
 /* Five lines of tile credit were eating 16% of the phone map. Split it into a short prefix
@@ -1299,24 +1283,17 @@ function syncMarkers() {
 function updateMapMarkers() {
   if (!map) return;
   syncMarkers();
-  // The densest-cluster choice must run on the places themselves, not on the markers:
-  // a merged marker hides how many places it holds, and picking "the spot with the most
-  // markers" would zoom to a lone holiday pin instead of the Bangkok cluster.
+  // The densest-cluster choice runs on the places themselves, not on the markers: a merged
+  // marker hides how many places it holds, and picking "the spot with the most markers" would
+  // zoom to a lone holiday pin instead of the Bangkok cluster.
   const points = [];
   visibleMapGroups().forEach((group) => {
     const pos = groupPosition(group);
     if (pos) points.push(pos);
   });
-  if (!points.length) {
-    mapOutliers = [];
-    renderMapOutliers();
-    return;
-  }
-  const { cluster, outliers } = clusterPoints(points);
-  mapOutliers = outliers;
-  const showingOutliers = mapFocus === "outliers" && outliers.length > 0;
-  renderMapOutliers();
-  fitMapTo(showingOutliers ? outliers : (cluster.length ? cluster : points));
+  if (!points.length) return;
+  const cluster = clusterPoints(points);
+  fitMapTo(cluster.length ? cluster : points);
 }
 
 function ensureMap() {
@@ -1406,11 +1383,16 @@ function openSheet(group, trigger) {
   const sheetShop = $("sheet-shop");
   sheetShop.lang = "th";
   sheetShop.textContent = group.shop;
-  $("sheet-date").textContent = pad(count) + (count === 1 ? " visit" : " visits");
+  // One visit needs no tally, and its date is the whole subtitle: "023 visits" is information,
+  // "001 visit" is the same fact the date below already states.
+  const single = count === 1;
+  $("sheet-date").textContent = single ? formatDate(latest.date) : pad(count) + " visits";
   const noteBox = $("sheet-note");
   const parts = [];
-  const latestBlock = latestVisit(group);
-  if (latestBlock) parts.push(latestBlock);
+  if (!single) {
+    const latestBlock = latestVisit(group);
+    if (latestBlock) parts.push(latestBlock);
+  }
   const history = visitHistory(group);
   if (history) parts.push(history);
   const noted = visitNotes(group, "sheet-visit");

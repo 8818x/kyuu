@@ -286,11 +286,15 @@ dashed teal outline. Hover: the tile straightens and lifts 3 px.
   plate counts live in the filter, where they only ever mean how many plates match.
 - **List:** surface ground, hairline separators, active row cream with a teal rule. Each row
   carries the shop and its most recent date — no tally, since the popup lists the visits.
-- **Visits:** the popup and the phone sheet open with the tally in words (`023 visits`), then
-  the latest visit on its own ruled line, then earlier visits grouped by year — the year is
-  printed once per group, not on every date. A chevron button (`Show 22 earlier visits` /
-  `Show fewer`) expands and collapses the history in place; expanding re-anchors the popup so
-  Leaflet cannot clip its top edge.
+- **Visits:** a place with several visits opens with the tally in words (`023 visits`), then the
+  latest visit on its own ruled line under the label `Latest visit`, then earlier visits grouped
+  by year — the year is printed once per group, not on every date. A chevron button
+  (`Show 22 earlier visits` / `Show fewer`) expands and collapses the history in place;
+  expanding re-anchors the popup so Leaflet cannot clip its top edge.
+- **A place with one visit says it once.** No tally and no `Visited` label: the date is the whole
+  record, `Apr 2, 2026` under the shop name, with one rule above Google Maps instead of two with
+  an empty band between them. `001 visit` is the same fact the date already states, and a
+  zero-padded singular reads like machine output.
 - **Google Maps:** a separate action below a rule, with a pin icon. It leaves the record, so
   it does not read as part of the visit history.
 - **Attribution:** collapsed to an `Esri` button that opens the full credit. Five lines of
