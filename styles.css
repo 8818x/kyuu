@@ -1,4 +1,4 @@
-/* Scrapbook — kraft paper, taped prints, hand-set headings, one oxblood rule. */
+/* Scrapbook — sepia paper, taped prints, hand-set headings, one teal rule. */
 
 /* Hand Set: Sriracha for headings (a brush face with real Thai glyphs), Plex Thai for
    body, dates and labels. Both are self-hosted as latin and thai subsets. */
@@ -10,19 +10,19 @@
 @font-face{font-family:'Plex Thai';src:url('fonts/ibm-plex-sans-thai-500-thai.woff2') format('woff2');font-weight:500;font-display:swap;unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
 
 :root{
-  --ground:#efe6d4;
-  --paper:#fdfaf3;
-  --surface:#e3d5bd;
-  --ink:#2c2520;
-  --secondary:#5f5348;
-  --accent:#a8322a;
-  --accent-deep:#8a2821;
-  --rule:#cfbea2;
-  --rule-strong:#b3a084;
-  --photo-well:#e6d9c2;
-  --error:#f4e0d2;
-  --tape:rgba(214,198,148,.85);
-  --tape-strong:rgba(198,180,128,.7);
+  --ground:#e8dfcb;
+  --paper:#fbf7ee;
+  --surface:#dbd0b6;
+  --ink:#2d2720;
+  --secondary:#615647;
+  --accent:#16594f;
+  --accent-deep:#10463f;
+  --rule:#d1c5a9;
+  --rule-strong:#b6a98b;
+  --photo-well:#e2d7bf;
+  --error:#f2e6d6;
+  --tape:rgba(214,202,170,.85);
+  --tape-strong:rgba(196,182,146,.7);
   --tape-edge:rgba(255,255,255,.6);
   --pin:#fffdf7;
   --shadow:0 1px 0 rgba(80,64,44,.25),0 10px 24px -18px rgba(80,64,44,.55);
@@ -49,7 +49,7 @@ body{margin:0;padding-left:var(--rail);background-color:var(--ground);color:var(
   background-image:radial-gradient(30% 24% at 18% 14%,rgba(255,255,255,.5),transparent 70%),radial-gradient(34% 26% at 84% 70%,rgba(255,255,255,.4),transparent 72%)}
 /* the tooth of the paper: two hairlines crossed at a slight offset, never over content */
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
-  background-image:repeating-linear-gradient(90deg,rgba(120,100,74,.05) 0 1px,transparent 1px 4px),repeating-linear-gradient(0deg,rgba(120,100,74,.045) 0 1px,transparent 1px 5px)}
+  background-image:repeating-linear-gradient(90deg,rgba(112,96,70,.05) 0 1px,transparent 1px 4px),repeating-linear-gradient(0deg,rgba(112,96,70,.045) 0 1px,transparent 1px 5px)}
 [hidden]{display:none!important}
 h1,h2,h3,p,figure{margin:0}
 img{display:block;max-width:100%}
@@ -69,7 +69,7 @@ input{caret-color:var(--accent)}
 
 /* left rail */
 .binding{position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--surface);border-right:1px solid var(--rule-strong);z-index:60;display:flex;flex-direction:column;align-items:center;padding:26px 0 20px;gap:8px}
-.binding-mark{display:block;width:38px;height:38px;color:var(--accent);border:1px solid rgba(168,50,42,.5);border-radius:50%;padding:3px;transform:rotate(-8deg);transition:transform .25s ease}
+.binding-mark{display:block;width:38px;height:38px;color:var(--accent);border:1px solid rgba(22,89,79,.55);border-radius:50%;padding:3px;transform:rotate(-8deg);transition:transform .25s ease}
 .binding:hover .binding-mark{transform:rotate(0)}
 .binding-mark svg{width:100%;height:100%;display:block}
 .binding-folio{margin-top:auto;font-family:var(--label);font-size:var(--meta-size);letter-spacing:.24em;color:var(--secondary);writing-mode:vertical-rl;transform:rotate(180deg)}
@@ -164,13 +164,14 @@ picture{display:contents}
 /* the archive is a pinboard: an even grid of taped prints, each on its own sheet.
    Three columns at desktop, two under 900px; the tiles are only rotated a degree or so,
    which is what makes the board read as pinned rather than ruled. */
-.archive-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+.archive-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px;align-items:start}
 .archive-tile{position:relative;appearance:none;background:var(--pin);border:0;padding:8px 8px 14px;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow);transform:rotate(-.7deg)}
 .archive-tile::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-26px;width:52px;height:16px;transform:rotate(-2deg);background:linear-gradient(180deg,var(--tape),var(--tape-strong))}
 .archive-tile:nth-child(3n+1){transform:rotate(-1.6deg)}
 .archive-tile:nth-child(3n+2){transform:rotate(.8deg)}
 .archive-tile:nth-child(3n+3){transform:rotate(-.6deg)}
-.archive-tile:hover{transform:rotate(0) translateY(-3px)}
+.archive-tile:hover{transform:rotate(0) translateY(-3px);z-index:2}
+.archive-tile.is-current{z-index:1}
 .archive-tile:focus-visible{outline:2px solid var(--accent);outline-offset:4px;z-index:2}
 .archive-mat{display:block;position:relative;overflow:hidden}
 .archive-mat img{display:block;width:100%;height:auto;max-width:none;background:var(--photo-well);user-select:none;-webkit-user-drag:none;transform-origin:center;transition:transform var(--t-slow) var(--ease)}
@@ -251,12 +252,13 @@ picture{display:contents}
 .leaflet-popup-content::-webkit-scrollbar-thumb{background:var(--rule-strong)}
 .leaflet-popup-content strong{font-family:var(--display);font-size:1.2rem;font-weight:400;display:block;margin:8px 0 2px}
 .leaflet-popup-content p{font-size:.875rem;color:var(--ink)}
-.leaflet-popup-content .visit-count{font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-wide);color:var(--secondary);margin:6px 0 10px}
 .leaflet-popup-content .visit-block{border-top:1px solid var(--rule);padding-top:10px;margin-top:10px}
 .leaflet-popup-content .visit-block:first-child{border-top:0;padding-top:0;margin-top:0}
 .leaflet-popup-content .visit-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .leaflet-popup-content .visit-note{margin:6px 0 0;font-size:.9rem}
 .leaflet-popup-content .ink-link{display:block;margin-top:10px}
+.leaflet-container a.ink-link{color:var(--accent)}
+.leaflet-container a.ink-link:hover{color:var(--accent-deep)}
 .leaflet-container a.leaflet-popup-close-button{color:var(--secondary)}
 .leaflet-control-attribution{background:var(--paper)!important;color:var(--secondary)!important;border-color:var(--rule)!important}
 .leaflet-control-attribution a{color:var(--accent)!important}
@@ -272,7 +274,6 @@ body.sheet-open{overflow:hidden}
 .sheet-grip span{display:block;width:44px;height:3px;margin:auto;background:var(--rule-strong)}
 .sheet-close{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;appearance:none;border:0;background:none;color:var(--secondary);cursor:pointer}
 .sheet-shop{font-family:var(--display);font-size:1.7rem;line-height:1.15;font-weight:400;margin:14px 0 4px;padding-right:44px}
-.sheet-date{font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);color:var(--secondary)}
 .sheet-note{margin-top:16px;line-height:1.65}
 .sheet-visit{border-top:1px solid var(--rule);padding-top:12px;margin-top:12px}
 .sheet-visit:first-child{border-top:0;padding-top:0;margin-top:0}

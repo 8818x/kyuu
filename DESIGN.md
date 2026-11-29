@@ -1,20 +1,20 @@
 ---
 name: Kyuu
-description: Scrapbook — kraft paper, taped prints and hand-set headings, built around photographs of food.
+description: Scrapbook — sepia paper, taped prints and hand-set headings, built around photographs of food.
 colors:
-  ground: "#efe6d4"
-  paper: "#fdfaf3"
-  surface: "#e3d5bd"
-  ink: "#2c2520"
-  secondary: "#5f5348"
-  accent: "#a8322a"
-  accent-deep: "#8a2821"
-  rule: "#cfbea2"
-  rule-strong: "#b3a084"
-  photo-well: "#e6d9c2"
-  error: "#f4e0d2"
-  tape: "rgba(214,198,148,.85)"
-  tape-strong: "rgba(198,180,128,.7)"
+  ground: "#e8dfcb"
+  paper: "#fbf7ee"
+  surface: "#dbd0b6"
+  ink: "#2d2720"
+  secondary: "#615647"
+  accent: "#16594f"
+  accent-deep: "#10463f"
+  rule: "#d1c5a9"
+  rule-strong: "#b6a98b"
+  photo-well: "#e2d7bf"
+  error: "#f2e6d6"
+  tape: "rgba(214,202,170,.85)"
+  tape-strong: "rgba(196,182,146,.7)"
   tape-edge: "rgba(255,255,255,.6)"
   shadow: "0 1px 0 rgba(80,64,44,.25), 0 10px 24px -18px rgba(80,64,44,.55)"
 typography:
@@ -113,9 +113,9 @@ components:
 
 **Creative North Star: "Scrapbook"**
 
-A cook's scrapbook kept on kraft paper: every plate is a print taped to the page, every
+A cook's scrapbook kept on sepia paper: every plate is a print taped to the page, every
 caption is hand-set, and the whole thing looks like it was assembled after the meal rather
-than published after a meeting. Warm kraft ground, cream paper sheets, oxblood ink for marks,
+than published after a meeting. Warm sepia ground, cream paper sheets, teal ink for marks,
 and a strip of masking tape holding each photograph in place.
 
 There are no cards, no rounded panels, no gradients, and no shadows that read as glass. Depth
@@ -124,8 +124,8 @@ ground, and the tape is the thing that attaches it. The photographs are the only
 colour on the page.
 
 **Key Characteristics:**
-- Kraft ground `#efe6d4`, cream sheets `#fdfaf3`, print mount `#fffdf7`, ink `#2c2520`.
-- One accent, oxblood `#a8322a`, used for plate numbers, active tabs and rules — never a fill.
+- Sepia ground `#e8dfcb`, cream sheets `#fbf7ee`, print mount `#fffdf7`, ink `#2d2720`.
+- One accent, teal `#16594f`, used for plate numbers, active tabs and rules — never a fill.
 - Sriracha for headings (a brush face with real Thai glyphs), Plex Thai for reading and labels.
 - Hand-made edges: 1–2 px rules, dashed separators, a degree or so of rotation on every sheet.
 - Tape is a material in the system: a translucent tan strip with white edges, always at the
@@ -148,7 +148,7 @@ Below 900 px the two columns stack: print above, card below, both keeping their 
 An even three-column grid of taped prints (two columns below 900 px). Every tile is a cream
 sheet with 8 px padding, a tape strip at the top, and a rotation that alternates by column so
 the board reads as pinned rather than ruled. Captions are `number · date · dish` over the shop
-name. The current plate takes a dashed oxblood outline. Batches of 40 with an
+name. The current plate takes a dashed teal outline. Batches of 40 with an
 IntersectionObserver "load more".
 
 ### Map — the canvas first
@@ -161,27 +161,27 @@ left at the default blue-grey.
 
 ## Colors
 
-A warm page: kraft, cream, dark ink, one oxblood.
+A warm page: sepia, cream, dark ink, one teal.
 
-- **Oxblood** (`#a8322a`): active tab and filter, plate numbers, focus ring, the dashed
+- **Deep teal** (`#16594f`): active tab and filter, plate numbers, focus ring, the dashed
   outline on the current plate. Never a background fill.
-- **Ink** (`#2c2520`): primary text.
-- **Kraft** (`#efe6d4`): page ground, overlaid with a two-axis grain.
-- **Cream** (`#fdfaf3`): the index card, the map sheet, popups and the phone sheet.
+- **Ink** (`#2d2720`): primary text.
+- **Sepia** (`#e8dfcb`): page ground, overlaid with a two-axis grain.
+- **Cream** (`#fbf7ee`): the index card, the map sheet, popups and the phone sheet.
 - **Print mount** (`#fffdf7`): the sheet a photograph is mounted on.
-- **Surface** (`#e3d5bd`): the map list and the binding rail.
-- **Secondary** (`#5f5348`): dates, captions, metadata — never for body copy.
+- **Surface** (`#dbd0b6`): the map list and the binding rail.
+- **Secondary** (`#615647`): dates, captions, metadata — never for body copy.
 - **Rule / Rule strong**: 1 px separators; the archive bar and the current plate use a dashed
   2 px rule instead of a solid one.
-- **Tape** (`rgba(214,198,148,.85)` with `rgba(255,255,255,.6)` edges): the material that
+- **Tape** (`rgba(214,202,170,.85)` with `rgba(255,255,255,.6)` edges): the material that
   attaches a sheet.
 
 ### Named rules
-**The One Oxblood Rule.** Oxblood marks a state or an action; never a large fill, never twice
+**The One Deep teal Rule.** Deep teal marks a state or an action; never a large fill, never twice
 in one component.
 **The Taped Rule.** Anything that reads as a sheet — a print, a card, a map, a place thumbnail
 — is taped and slightly rotated. Anything that is just text is not.
-**The Grain Rule.** The kraft ground carries grain; sheets on top of it never do.
+**The Grain Rule.** The sepia ground carries grain; sheets on top of it never do.
 
 ## Typography
 
@@ -223,11 +223,11 @@ so they read on the warm basemap. The binding mark 九 sits in a circle as a sta
 ## Components
 
 ### Buttons and links
-- **Ink link:** transparent, oxblood, 1 px oxblood underline, uppercase label, ≥44 px tall.
-  Hover deepens to `#8a2821`.
-- **Tabs:** uppercase label, active gets ink text, a 3 px oxblood underline and a `-0.5°`
+- **Ink link:** transparent, teal, 1 px teal underline, uppercase label, ≥44 px tall.
+  Hover deepens to `#10463f`.
+- **Tabs:** uppercase label, active gets ink text, a 3 px teal underline and a `-0.5°`
   tilt; 56 px minimum width, 48 px tall.
-- **Filters:** text plus a tabular count; active gets oxblood text and a 2 px underline.
+- **Filters:** text plus a tabular count; active gets teal text and a 2 px underline.
 
 ### Print and card
 - **Print mount:** cream sheet, 16 px padding with a 54 px chin, tape at the top centre,
@@ -238,11 +238,11 @@ so they read on the warm basemap. The binding mark 九 sits in a circle as a sta
 
 ### Archive tile
 Cream sheet, 8 px padding, tape at the top, rotation alternating by column. Current tile:
-dashed oxblood outline. Hover: the tile straightens and lifts 3 px.
+dashed teal outline. Hover: the tile straightens and lifts 3 px.
 
 ### Map and sheet
 - **Ledger:** cream sheet, 1 px rule, rotated `-0.4°`, canvas on the left and list at 290 px.
-- **List:** surface ground, hairline separators, active row cream with an oxblood rule.
+- **List:** surface ground, hairline separators, active row cream with an teal rule.
 - **Marker:** one per site; a count badge when several places share an address.
 - **Popup:** cream slip, ink text, 1 px border.
 - **Sheet (phones):** cream panel with a dimming scrim, `aria-modal`, focus trapped while open,
@@ -250,7 +250,7 @@ dashed oxblood outline. Hover: the tile straightens and lifts 3 px.
   the scroll area.
 
 ### Navigation and focus
-Wordmark plus three tabs on one slip. Focus ring: 2 px oxblood, 3 px offset; archive tiles and
+Wordmark plus three tabs on one slip. Focus ring: 2 px teal, 3 px offset; archive tiles and
 place rows use an inset offset so neighbours cannot hide the ring.
 
 ## Motion
@@ -266,10 +266,10 @@ including the tilt transitions.
 ## Do's and Don'ts
 
 ### Do
-- Keep oxblood to marks and actions; one oxblood per component.
+- Keep teal to marks and actions; one teal per component.
 - Tape and tilt anything that reads as a sheet.
 - Keep the photograph's own aspect ratio, always.
-- Keep every control at least 44 px with a visible oxblood focus ring.
+- Keep every control at least 44 px with a visible teal focus ring.
 - Announce state in words (`Khao Kha Mu · 25 of 36 plates`), not colour alone.
 
 ### Don't

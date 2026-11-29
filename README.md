@@ -2,7 +2,7 @@
 
 A personal photo diary of meals out. The mark is 九 (nine), read "Kyuu". Built as a static site — HTML, CSS, vanilla JavaScript, Leaflet, GitHub Pages. No build step, no packages.
 
-The design is Scrapbook: a kraft page where every plate is a print taped down and every caption is hand-set. The whole visual system is styles.css; the reasoning is in DESIGN.md.
+The design is Scrapbook: a sepia page where every plate is a print taped down and every caption is hand-set. The whole visual system is styles.css; the reasoning is in DESIGN.md.
 
 ## Add a plate
 
@@ -47,7 +47,7 @@ GitHub Pages updates in about a minute.
 
 ## Look and behaviour
 
-Scrapbook: a kraft ground, taped cream sheets, dark ink and one oxblood rule. Sheets tilt a degree or so; text never does. Diary is the front door, with a ledger strip that gains jump controls as the archive grows. Dish filters with zero entries hide themselves. Dish labels are Thai transliterations (Pad Thai / Hoi Tod, Roti, A la carte, Khao Kha Mu); the stored `type` keys are English identifiers. ผัดไทย and หอยทอด share one combined type. Photo markers read PLATE. Entries are read in place — nothing links into a separate detail page. The map groups visits by shop: one pin per restaurant, and the popup or phone sheet lists every visit with its date, dish and note. Map has a searchable list on desktop and a collapsible sheet on phones.
+Scrapbook: a sepia ground, taped cream sheets, dark ink and one teal rule. Sheets tilt a degree or so; text never does. Diary is the front door, with a ledger strip that gains jump controls as the archive grows. Dish filters with zero entries hide themselves. Dish labels are Thai transliterations (Pad Thai / Hoi Tod, Roti, A la carte, Khao Kha Mu); the stored `type` keys are English identifiers. ผัดไทย and หอยทอด share one combined type. Photo markers read PLATE. Entries are read in place — nothing links into a separate detail page. The map groups visits by shop: one pin per restaurant, and the popup or phone sheet lists every visit with its date, dish and note. Map has a searchable list on desktop and a collapsible sheet on phones.
 
 Keyboard works throughout: pins respond to Enter and Space, the sheet closes with Escape and returns focus, and all controls show a red focus ring. Reduced-motion is respected.
 

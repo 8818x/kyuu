@@ -874,10 +874,7 @@ function popupFor(group) {
   title.lang = "th";
   title.textContent = group.shop;
   box.appendChild(title);
-  const count = document.createElement("div");
-  count.className = "visit-count";
-  count.textContent = pad(group.visits.length) + (group.visits.length === 1 ? " VISIT" : " VISITS");
-  box.appendChild(count);
+  // The dates below are the visits; a tally above them only repeats their length.
   box.appendChild(visitBlocks(group, "visit-block", false));
   const withMaps = group.visits.find(({ entry }) => entry.maps);
   if (withMaps) box.appendChild(makeMapsLink(withMaps.entry.maps));
@@ -1097,7 +1094,6 @@ function openSheet(group, trigger) {
   const sheetShop = $("sheet-shop");
   sheetShop.lang = "th";
   sheetShop.textContent = group.shop;
-  $("sheet-date").textContent = pad(count) + (count === 1 ? " VISIT" : " VISITS");
   const noteBox = $("sheet-note");
   noteBox.replaceChildren(visitBlocks(group, "sheet-visit", false));
   const withMaps = group.visits.find(({ entry }) => entry.maps);
