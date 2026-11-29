@@ -32,6 +32,8 @@ const LAST_KEY = "food-diary-last";
 let activeFilter = filters[0];
 let selectedPlateId = null;
 let map = null;
+let mapTiles = null;
+let mapBasemapLabels = null;
 let markers = new Map();
 let sites = new Map();
 let selectedShopKey = null;
@@ -56,6 +58,7 @@ const statusEl = $("status");
 const sheet = $("sheet");
 const listToggle = $("list-toggle");
 const ledgerList = document.querySelector(".ledger-list");
+const themePicker = document.getElementById("theme-picker");
 
 /* ---------- helpers ---------- */
 
@@ -554,6 +557,14 @@ function archiveBatchSize() {
 let archiveObserver = null;
 let archiveLayoutFrame = 0;
 
+/* Some worlds read as a board rather than a masonry wall: bento, kawaii and scrapbook
+   lay the same tiles out as a uniform grid, and only those themes ask for it. */
+const GRID_ARCHIVE_THEMES = ["bento", "kawaii", "scrapbook"];
+
+function archiveMode() {
+  return GRID_ARCHIVE_THEMES.includes(currentTheme()) ? "grid" : "masonry";
+}
+
 function archiveColumnCount() {
   const w = archiveGrid.clientWidth;
   if (w >= 980) return 4;
@@ -578,6 +589,18 @@ function layoutArchive() {
     archiveGrid.style.height = "";
     return;
   }
+  const mode = archiveMode();
+  if (mode !== "masonry") {
+    // CSS grid owns placement; drop the absolute positioning the masonry pass would set.
+    archiveGrid.dataset.mode = mode;
+    for (const tile of tiles) {
+      tile.style.width = "";
+      tile.style.transform = "";
+    }
+    archiveGrid.style.height = "";
+    return;
+  }
+  archiveGrid.dataset.mode = mode;
   const cols = archiveColumnCount();
   const { x: gapX, y: gapY } = archiveGaps();
   const width = archiveGrid.clientWidth;
@@ -1083,6 +1106,35 @@ function updateMapMarkers() {
   fitMapTo(showingOutliers ? outliers : (cluster.length ? cluster : points));
 }
 
+/* The basemap is part of each world: aurora and vaporwave read the neutral dark canvas with
+   labels on a separate reference layer, everything else keeps the standard street map. */
+function installBasemap() {
+  if (mapBasemapLabels) { map.removeLayer(mapBasemapLabels); mapBasemapLabels = null; }
+  if (mapTiles) { map.removeLayer(mapTiles); mapTiles = null; }
+  const dark = isDarkTheme();
+  mapTiles = L.tileLayer(
+    dark
+      ? "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      : "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    {
+      attribution: dark
+        ? "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS User Community"
+        : "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, &copy; OpenStreetMap contributors, and the GIS User Community",
+      maxZoom: dark ? 16 : 19
+    }
+  ).addTo(map);
+  mapTiles.on("tileerror", () => {
+    $("map-error").hidden = false;
+    announce("The map tiles could not load.");
+  });
+  if (dark) {
+    mapBasemapLabels = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+      { attribution: "Labels &copy; Esri", maxZoom: 16 }
+    ).addTo(map);
+  }
+}
+
 function ensureMap() {
   if (map) {
     requestAnimationFrame(() => map.invalidateSize());
@@ -1093,22 +1145,9 @@ function ensureMap() {
     return;
   }
   map = L.map("map", { scrollWheelZoom: true, zoomControl: true, zoomSnap: 0.5 }).setView([13.7563, 100.5018], 12);
-  const tiles = L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    {
-      attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS User Community",
-      maxZoom: 19
-    }
-  ).addTo(map);
-
-  let tileFailures = 0;
-  tiles.on("tileerror", () => {
-    tileFailures += 1;
-    if (tileFailures === 1) {
-      $("map-error").hidden = false;
-      announce("The map tiles could not load.");
-    }
-  });
+  // Dark themes read the neutral dark basemap, with labels on a separate reference layer;
+  // light themes keep the standard street map. Both are keyless Esri services.
+  installBasemap();
 
   buildSites();
   sites.forEach((site) => {
@@ -1391,6 +1430,53 @@ window.addEventListener("resize", () => {
   if (archivePanel && !archivePanel.hidden) queueArchiveLayout();
   if (map) requestAnimationFrame(() => map.invalidateSize());
 });
+
+/* ---------- theme ---------- */
+
+/* Themes only change tokens and decoration; the layout, routes and data are untouched.
+   The saved value was already applied in index.html before paint, so this only syncs the
+   picker and persists new choices. */
+const THEMES = ["paper", "aurora", "japandi", "vaporwave", "bento", "kawaii", "scrapbook", "glass"];
+const DARK_THEMES = ["aurora", "vaporwave"];
+
+function currentTheme() {
+  const name = document.documentElement.getAttribute("data-theme") || "";
+  return THEMES.includes(name) ? name : "paper";
+}
+
+function isDarkTheme() {
+  return DARK_THEMES.includes(currentTheme());
+}
+
+function savedTheme() {
+  try {
+    const value = localStorage.getItem("kyuu-theme") || "";
+    return THEMES.includes(value) ? value : "paper";
+  } catch (e) {
+    return "paper";
+  }
+}
+
+function applyTheme(name) {
+  const theme = THEMES.includes(name) ? name : "paper";
+  if (theme === "paper") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", theme);
+  if (themePicker) themePicker.value = theme;
+  try { localStorage.setItem("kyuu-theme", theme); } catch (e) { /* keep the default */ }
+  // A phone sheet or popup open across a switch would keep the old palette until re-rendered,
+  // so close them and let the next open draw fresh. The basemap is swapped with it.
+  closeSheet();
+  if (map) map.closePopup();
+  if (map) installBasemap();
+  // The archive is laid out per world (masonry in some themes, a grid in others), so it
+  // has to be re-laid-out when the theme changes while that view is on screen.
+  if (archivePanel && !archivePanel.hidden) queueArchiveLayout();
+}
+
+if (themePicker) {
+  themePicker.value = savedTheme();
+  themePicker.addEventListener("change", () => applyTheme(themePicker.value));
+}
 
 /* ---------- boot ---------- */
 
