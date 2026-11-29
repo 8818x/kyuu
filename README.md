@@ -42,7 +42,7 @@ GitHub Pages updates in about a minute.
 - `app.js` — rendering, routing, map, and interactions
 - `data/entries.js` — the entry list (normally written by `scripts/add_entry.py`)
 - `scripts/add_entry.py` — one-command helper: date, metadata, 1200px display and 400px thumb (WebP + AVIF each), entry, cache version
-- fonts/ - self-hosted Sriracha and Plex Thai, each with Latin and Thai subsets
+- fonts/ - self-hosted Sriracha and Anuphan, each with Latin and Thai subsets
 - `images/` — the published plates. Only the WebP and AVIF derivatives are tracked; `images/*.jpg` originals stay local and are git-ignored.
 
 ## Look and behaviour

@@ -5,3 +5,4 @@ images/*.jpg
 scripts/__pycache__/
 *.pyc
 .palette-preview.html
+.font-compare/

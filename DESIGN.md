@@ -19,65 +19,65 @@ colors:
   shadow: "0 1px 0 rgba(80,64,44,.25), 0 10px 24px -18px rgba(80,64,44,.55)"
 typography:
   display:
-    fontFamily: "Sriracha, 'Plex Thai', cursive"
+    fontFamily: "Sriracha, Anuphan, cursive"
     fontWeight: 400
     fontSize: "clamp(1.7rem, 3vw, 2.6rem)"
     lineHeight: 1.12
     letterSpacing: "0.01em"
   body:
-    fontFamily: "'Plex Thai', Arial, sans-serif"
+    fontFamily: "Anuphan, Arial, sans-serif"
     fontWeight: 400
     fontSize: "1rem"
     lineHeight: 1.8
   label:
-    fontFamily: "'Plex Thai', Arial, sans-serif"
+    fontFamily: "Anuphan, Arial, sans-serif"
     fontWeight: 500
     fontSize: "0.75rem"
     lineHeight: 1.5
     letterSpacing: "0.10em"
   annotation:
-    fontFamily: "'Plex Thai', Arial, sans-serif"
+    fontFamily: "Anuphan, Arial, sans-serif"
     fontWeight: 400
     fontSize: "1.12rem"
     lineHeight: 1.8
   body-small:
-    fontFamily: "'Plex Thai', Arial, sans-serif"
+    fontFamily: "Anuphan, Arial, sans-serif"
     fontWeight: 400
     fontSize: "0.875rem"
     lineHeight: 1.5
   wordmark:
-    fontFamily: "Sriracha, 'Plex Thai', cursive"
+    fontFamily: "Sriracha, Anuphan, cursive"
     fontWeight: 400
     fontSize: "1.9rem"
     lineHeight: 1.1
   wordmark-phone:
-    fontFamily: "Sriracha, 'Plex Thai', cursive"
+    fontFamily: "Sriracha, Anuphan, cursive"
     fontWeight: 400
     fontSize: "1.35rem"
     lineHeight: 1.1
   visit-date:
-    fontFamily: "'Plex Thai', Arial, sans-serif"
+    fontFamily: "Anuphan, Arial, sans-serif"
     fontWeight: 400
     fontSize: "0.75rem"
     lineHeight: 1.5
     letterSpacing: "0.04em"
   visit-latest:
-    fontFamily: "'Plex Thai', Arial, sans-serif"
+    fontFamily: "Anuphan, Arial, sans-serif"
     fontWeight: 400
     fontSize: "1rem"
     lineHeight: 1.5
   shop-name-mobile:
-    fontFamily: "Sriracha, 'Plex Thai', cursive"
+    fontFamily: "Sriracha, Anuphan, cursive"
     fontWeight: 400
     fontSize: "clamp(1.6rem, 7vw, 2.2rem)"
     lineHeight: 1.12
   place-name:
-    fontFamily: "'Plex Thai', Arial, sans-serif"
+    fontFamily: "Anuphan, Arial, sans-serif"
     fontWeight: 400
     fontSize: "1.05rem"
     lineHeight: 1.35
   popup-title:
-    fontFamily: "Sriracha, 'Plex Thai', cursive"
+    fontFamily: "Sriracha, Anuphan, cursive"
     fontWeight: 400
     fontSize: "1.2rem"
     lineHeight: 1.3
@@ -137,7 +137,7 @@ colour on the page.
 **Key Characteristics:**
 - Sepia ground `#e8dfcb`, cream sheets `#fbf7ee`, print mount `#fffdf7`, ink `#2d2720`.
 - One accent, teal `#16594f`, used for plate numbers, active tabs and rules — never a fill.
-- Sriracha for headings (a brush face with real Thai glyphs), Plex Thai for reading and labels.
+- Sriracha for headings (a brush face with real Thai glyphs), Anuphan for reading and labels.
 - Hand-made edges: 1–2 px rules, dashed separators, a degree or so of rotation on every sheet.
 - Tape is a material in the system: a translucent tan strip with white edges, always at the
   top edge of the thing it holds.
@@ -198,8 +198,8 @@ in one component.
 
 - **Display** — Sriracha 400, `clamp(1.7rem, 3vw, 2.6rem)`, 1.12, +0.01em. Shop names and the
   wordmark. Its brush strokes are the hand-set voice of the page.
-- **Body** — Plex Thai 400, `1rem`, 1.8. Notes and longer text.
-- **Label** — Plex Thai 500, `0.75rem` floor, uppercase, tracking tier: `0.16em` for counters,
+- **Body** — Anuphan 400, `1rem`, 1.8. Notes and longer text.
+- **Label** — Anuphan 500, `0.75rem` floor, uppercase, tracking tier: `0.16em` for counters,
   `0.10em` for tabs/filters/meta, `0.04em` for short mixed-case metadata.
 - Numbers that change in place are `font-variant-numeric: tabular-nums`.
 
