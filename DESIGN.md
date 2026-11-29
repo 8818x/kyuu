@@ -1,102 +1,36 @@
 ---
 name: Kyuu
-description: Paper Editorial — a warm newsprint page with black ink and one red rule, built around photographs of food.
-themes:
-  paper:
-    ground: "#f7f5ef"
-    accent: "#bf2f1e"
-    display: "Taviraj, Georgia, serif"
-  aurora:
-    ground: "#070d18"
-    accent: "#5ef2c2"
-    display: "Kanit, Georgia, sans-serif"
-  japandi:
-    ground: "#efeae0"
-    accent: "#9a5236"
-    display: "Taviraj, Georgia, serif"
-  vaporwave:
-    ground: "#140930"
-    accent: "#ff59e0"
-    display: "'Chakra Petch', Impact, sans-serif"
-  bento:
-    ground: "#eef1f5"
-    accent: "#175a8a"
-    display: "Kanit, Georgia, sans-serif"
-  kawaii:
-    ground: "#fff5f8"
-    accent: "#c2185b"
-    display: "Mali, 'Plex Thai', sans-serif"
-  scrapbook:
-    ground: "#efe6d4"
-    accent: "#a8322a"
-    display: "Sriracha, 'Plex Thai', cursive"
-  glass:
-    ground: "#edf1ff"
-    accent: "#4b47d6"
-    display: "Mitr, 'Plex Thai', sans-serif"
+description: Scrapbook — kraft paper, taped prints and hand-set headings, built around photographs of food.
 colors:
-  ground: "#f7f5ef"
-  paper: "#ffffff"
-  surface: "#ece8de"
-  ink: "#161514"
-  secondary: "#6a655e"
-  accent: "#bf2f1e"
-  accent-deep: "#962617"
-  rule: "#d5cfc4"
-  rule-strong: "#bdb5a7"
-  photo-well: "#e4e0d6"
-  error: "#f3e0da"
+  ground: "#efe6d4"
+  paper: "#fdfaf3"
+  surface: "#e3d5bd"
+  ink: "#2c2520"
+  secondary: "#5f5348"
+  accent: "#a8322a"
+  accent-deep: "#8a2821"
+  rule: "#cfbea2"
+  rule-strong: "#b3a084"
+  photo-well: "#e6d9c2"
+  error: "#f4e0d2"
 typography:
   display:
-    fontFamily: "Taviraj, Georgia, serif"
-    fontWeight: 500
-    fontSize: "clamp(2.1rem, 3.4vw, 3.5rem)"
-    lineHeight: 1.06
-    letterSpacing: "-0.015em"
+    fontFamily: "Sriracha, 'Plex Thai', cursive"
+    fontWeight: 400
+    fontSize: "clamp(1.7rem, 3vw, 2.6rem)"
+    lineHeight: 1.12
+    letterSpacing: "0.01em"
   body:
-    fontFamily: "'Noto Sans Thai', Arial, sans-serif"
+    fontFamily: "'Plex Thai', Arial, sans-serif"
     fontWeight: 400
     fontSize: "1rem"
     lineHeight: 1.8
   label:
-    fontFamily: "'Noto Sans Thai', Arial, sans-serif"
+    fontFamily: "'Plex Thai', Arial, sans-serif"
     fontWeight: 500
     fontSize: "0.75rem"
     lineHeight: 1.5
     letterSpacing: "0.10em"
-
-  theme-display-faces:
-    kanit:
-      fontFamily: "Kanit, Georgia, sans-serif"
-      fontWeight: 300
-      fontSize: "clamp(2.1rem, 3.4vw, 3.5rem)"
-      lineHeight: 1.06
-    chakra-petch:
-      fontFamily: "'Chakra Petch', Impact, sans-serif"
-      fontWeight: 700
-      fontSize: "clamp(2.1rem, 3.4vw, 3.5rem)"
-      lineHeight: 1.06
-    mitr:
-      fontFamily: "Mitr, 'Plex Thai', sans-serif"
-      fontWeight: 500
-      fontSize: "clamp(2.1rem, 3.4vw, 3.5rem)"
-      lineHeight: 1.06
-    mali:
-      fontFamily: "Mali, 'Plex Thai', sans-serif"
-      fontWeight: 400
-      fontSize: "clamp(2.1rem, 3.4vw, 3.5rem)"
-      lineHeight: 1.06
-    sriracha:
-      fontFamily: "Sriracha, 'Plex Thai', cursive"
-      fontWeight: 400
-      fontSize: "1.9rem"
-      lineHeight: 1.06
-  theme-body-face:
-    plex-thai:
-      fontFamily: "'Plex Thai', Arial, sans-serif"
-      fontWeight: 400
-      fontSize: "1rem"
-      lineHeight: 1.8
   tracking-tiers:
     wide: "0.16em"
     label: "0.10em"
@@ -121,205 +55,187 @@ components:
     textColor: "{colors.ink}"
     padding: "10px 6px"
   next-plate:
-    backgroundColor: "transparent"
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.secondary}"
     padding: "10px 12px"
   sheet:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     padding: "20px"
+  print-mount:
+    backgroundColor: "#fffdf7"
+    textColor: "{colors.accent}"
+    padding: "16px 16px 54px"
 ---
 
 # Design System: Kyuu
 
 ## Overview
 
-**Creative North Star: "Paper Editorial"**
+**Creative North Star: "Scrapbook"**
 
-A quiet printed record of one person's meals. Newsprint ground, white paper for photographs and popups, black ink, and a single vermilion used only for marks and actions. The page is set, not decorated: hairlines divide, numbers are tabular, and photography carries the warmth.
+A cook's scrapbook kept on kraft paper: every plate is a print taped to the page, every
+caption is hand-set, and the whole thing looks like it was assembled after the meal rather
+than published after a meeting. Warm kraft ground, cream paper sheets, oxblood ink for marks,
+and a strip of masking tape holding each photograph in place.
 
-No cards, no shadows, no rounded panels, no coloured buttons. Depth comes from paper against newsprint and from the rule under the active thing.
+There are no cards, no rounded panels, no gradients, and no shadows that read as glass. Depth
+comes from paper lying on paper: a cream sheet casts a soft offset shadow onto the kraft
+ground, and the tape is the thing that attaches it. The photographs are the only saturated
+colour on the page.
 
 **Key Characteristics:**
-- Newsprint `#f7f5ef`, paper `#ffffff`, ink `#161514` (16.7:1), secondary `#6a655e` (5.3:1 on ground).
-- One accent, vermilion `#bf2f1e` (5.29:1 on ground, 4.71:1 on surface, 5.77:1 on paper).
-- Taviraj for display, Noto Sans Thai for reading and labels; Latin and Thai subsets ship for every weight.
-- Square corners, one-pixel rules, no shadows.
+- Kraft ground `#efe6d4`, cream sheets `#fdfaf3`, print mount `#fffdf7`, ink `#2c2520`.
+- One accent, oxblood `#a8322a`, used for plate numbers, active tabs and rules — never a fill.
+- Sriracha for headings (a brush face with real Thai glyphs), Plex Thai for reading and labels.
+- Hand-made edges: 1–2 px rules, dashed separators, a degree or so of rotation on every sheet.
+- Tape is a material in the system: a translucent tan strip with white edges, always at the
+  top edge of the thing it holds.
 
 ## The three views
 
 Routes are hash-based: `#/diary` (default), `#/archive`, `#/map`.
 
-### Diary — editorial split
-Two columns: photograph **70**, notes **30**. The photograph keeps its own aspect ratio (never cropped or distorted) and is vertically centred in a row at least `calc(100svh - 210px)` tall. The right column is a two-row grid: a centred title block, and a **Next plate** preview anchored to the bottom.
+### Diary — a print and an index card
+Two columns: the print **62**, the card **38**. The photograph is mounted on a cream sheet
+with a wide bottom margin (a polaroid's chin), taped at the top centre and rotated `-1.2°`.
+The card beside it carries the shop name, meta, any note and the **On the map** action, taped
+at its top right and rotated `+1.4°` the other way, so the two sheets lean against each other.
+The **Next plate** preview sits inside the card as a dashed slip.
 
-Title block order: shop name (display), one meta line (`PLATE 036 · Apr 2, 2026 · Roti`, plate number in vermilion), an optional note, then an optional **On the map** action. On phones the meta splits into plate number / date · dish.
+Below 900 px the two columns stack: print above, card below, both keeping their tape and tilt.
 
-**Next plate** replaces any filmstrip: a small thumbnail, the label, the next plate number, and the whole block is one button. The last plate wraps to the first. Changing plates fades the side column out (150 ms) and fades the new plate in (500 ms); reduced motion switches instantly.
+### Archive — a pinboard
+An even three-column grid of taped prints (two columns below 900 px). Every tile is a cream
+sheet with 8 px padding, a tape strip at the top, and a rotation that alternates by column so
+the board reads as pinned rather than ruled. Captions are `number · date · dish` over the shop
+name. The current plate takes a dashed oxblood outline. Batches of 40 with an
+IntersectionObserver "load more".
 
-### Archive — masonry
-Genuine independent-column masonry (`app.js` places each tile into the shortest column, absolutely positioned). Four columns ≥980 px, three ≥620 px, two below. Tiles keep their natural aspect ratio, load lazily, and carry `width`/`height` so nothing shifts. Each caption is `number · date · dish` over the shop name; the current plate gets a 2 px vermilion rule above its caption. Hover scales the photograph 1.02. Batches of 40 with an IntersectionObserver "load more".
-
-### Map — ledger beside the map
-A 320 px surface list (26 % at tablet, a strip above the map on phones) beside Leaflet. Markers are one per *site*: places within ~16 m merge into one marker with a count. The map opens on the densest cluster of places; remote entries are announced as "N places sit outside this area" with a **Show / Back to the main area** toggle. Wheel zoom and the square zoom control are both enabled.
+### Map — the canvas first
+The canvas takes the wide column and the places list sits at 290 px on the right, separated by
+a dashed rule. The whole ledger is a paper sheet, rotated `-0.4°`. Markers are one per site:
+places within ~16 m merge into one marker with a count. The map opens on the densest cluster;
+remote entries are announced as "N places sit outside this area". Wheel zoom and the square
+zoom control are both enabled, and the basemap is warmed toward the kraft palette rather than
+left at the default blue-grey.
 
 ## Colors
 
-A printed page: warm-neutral paper, black ink, one signal red.
+A warm page: kraft, cream, dark ink, one oxblood.
 
-- **Vermilion** (`#bf2f1e`): active tab and filter, plate numbers, focus ring, the rule under an active row. Never a background fill.
-- **Ink** (`#161514`): primary text.
-- **Newsprint** (`#f7f5ef`): page ground.
-- **Paper** (`#ffffff`): photographs, masthead, popup, sheet, map frame.
-- **Surface** (`#ece8de`): map list and binding rail.
-- **Secondary** (`#6a655e`): dates, captions, metadata — never for body copy.
-- **Rule / Rule strong**: 1 px separators and input underlines.
-- **Photo well** (`#e4e0d6`): fill behind a photograph before it loads.
-- **Error wash** (`#f3e0da`): map tile failure notice with a red bottom rule.
+- **Oxblood** (`#a8322a`): active tab and filter, plate numbers, focus ring, the dashed
+  outline on the current plate. Never a background fill.
+- **Ink** (`#2c2520`): primary text.
+- **Kraft** (`#efe6d4`): page ground, overlaid with a two-axis grain.
+- **Cream** (`#fdfaf3`): the index card, the map sheet, popups and the phone sheet.
+- **Print mount** (`#fffdf7`): the sheet a photograph is mounted on.
+- **Surface** (`#e3d5bd`): the map list and the binding rail.
+- **Secondary** (`#5f5348`): dates, captions, metadata — never for body copy.
+- **Rule / Rule strong**: 1 px separators; the archive bar and the current plate use a dashed
+  2 px rule instead of a solid one.
+- **Tape** (`rgba(214,198,148,.85)` with `rgba(255,255,255,.6)` edges): the material that
+  attaches a sheet.
 
 ### Named rules
-**The One Red Rule.** Red marks a state or an action; never a large fill, never twice in one component.
-**The Paper Rule.** Photographs sit on paper; the page is newsprint. They never share a surface.
+**The One Oxblood Rule.** Oxblood marks a state or an action; never a large fill, never twice
+in one component.
+**The Taped Rule.** Anything that reads as a sheet — a print, a card, a map, a place thumbnail
+— is taped and slightly rotated. Anything that is just text is not.
+**The Grain Rule.** The kraft ground carries grain; sheets on top of it never do.
 
 ## Typography
 
-- **Display** — Taviraj 500, `clamp(2.1rem, 3.4vw, 3.5rem)`, 1.06, -0.015em. Shop names.
-- **Body** — Noto Sans Thai 400, `1rem`, 1.8. Notes and longer text.
-- **Label** — Noto Sans Thai 500, `0.75rem` floor, uppercase, tracking tier: `0.16em` for counters and section heads, `0.10em` for tabs/filters/meta, `0.04em` for short mixed-case metadata.
-- **Wordmark** — Taviraj 400, `1.9rem`.
+- **Display** — Sriracha 400, `clamp(1.7rem, 3vw, 2.6rem)`, 1.12, +0.01em. Shop names and the
+  wordmark. Its brush strokes are the hand-set voice of the page.
+- **Body** — Plex Thai 400, `1rem`, 1.8. Notes and longer text.
+- **Label** — Plex Thai 500, `0.75rem` floor, uppercase, tracking tier: `0.16em` for counters,
+  `0.10em` for tabs/filters/meta, `0.04em` for short mixed-case metadata.
 - Numbers that change in place are `font-variant-numeric: tabular-nums`.
 
-**The Two-Script Rule.** Every role uses a face with real Thai glyphs; Latin and Thai never fall back to different families. No role drops below 12 px.
+**The Two-Script Rule.** Every role uses a face with real Thai glyphs; Latin and Thai never
+fall back to different families. No role drops below 12 px.
 
 ## Layout
 
-A 66 px rail on the left (44 px on phones, 38 px under 380 px), a paper masthead, and a newsprint reading area with a `clamp(20px, 4vw, 56px)` gutter, capped at 1560 px. Breakpoints at 900 px, 600 px, and 380 px only.
+A 66 px rail on the left (44 px on phones, 38 px under 380 px), a tilted masthead slip, and a
+kraft reading area with a `clamp(20px, 4vw, 56px)` gutter, capped at 1560 px. Breakpoints at
+900 px, 600 px and 380 px only.
 
-The masthead holds the wordmark and the three tabs. The dish filter belongs to the Map and is rendered inside the map panel on phones, so the masthead keeps a constant height across views; when a filter is active outside the Map, a state line (`Khao Kha Mu · 25 of 36 plates — Clear filter`) appears under the masthead.
+The masthead holds the wordmark and the three tabs on one cream slip; the dish filter strip
+sits below it inside the map view on phones, so the masthead keeps a constant height across
+views. When a filter is active outside the Map, a state line appears under the masthead.
 
-Rhythm: 8 px inside groups, 16 px base, 32 px between blocks, 64 px between sections.
+Rhythm: 8 px inside groups, 16 px base, 32 px between blocks, 64 px between sections. More
+space above a heading than below it.
 
 ## Elevation & Depth
 
-Flat everywhere. Depth is white paper on newsprint plus the red rule that marks the active element.
+Paper on paper. One soft offset shadow for lifted sheets
+(`0 1px 0 rgba(80,64,44,.25), 0 10px 24px -18px rgba(80,64,44,.55)`); nothing else casts.
+Depth is the tape and the tilt, not a blur.
 
 ## Shapes
 
-Square. Rules are 1 px; the active rule is 2 px. Map pins are one vermilion-led silhouette per dish type, outlined in paper so they read on light tiles.
+Square sheets, one to two degrees of rotation, dashed rules. Tape strips are rectangles with a
+white edge on the left and right. Map pins keep one silhouette per dish type, outlined in cream
+so they read on the warm basemap. The binding mark 九 sits in a circle as a stamp.
 
 ## Components
 
 ### Buttons and links
-- **Ink link:** transparent, vermilion, 1 px red underline, uppercase label, ≥44 px tall. Hover deepens to `#962617`.
-- **Tabs:** uppercase label, active gets ink text and a 2 px red underline; 56 px minimum width, 48 px tall.
-- **Filters:** text plus a tabular count; active gets red text and a 2 px red underline. On phones the strip scrolls horizontally with a soft right edge.
-- **On the map:** underlined vermilion label inside the diary's title block; switches to Map and selects that shop.
+- **Ink link:** transparent, oxblood, 1 px oxblood underline, uppercase label, ≥44 px tall.
+  Hover deepens to `#8a2821`.
+- **Tabs:** uppercase label, active gets ink text, a 3 px oxblood underline and a `-0.5°`
+  tilt; 56 px minimum width, 48 px tall.
+- **Filters:** text plus a tabular count; active gets oxblood text and a 2 px underline.
 
-### Photograph
-Bare on the page: no mount, no border, no shadow. Missing photograph shows the photo well with a label.
-
-### Next plate
-Small thumbnail (`clamp(72px, 7vw, 104px)`), label, plate number; one button, ≥44 px tall, centred at the bottom of the notes column.
+### Print and card
+- **Print mount:** cream sheet, 16 px padding with a 54 px chin, tape at the top centre,
+  rotated `-1.2°`, lifted by the sheet shadow.
+- **Index card:** cream sheet, 1 px rule, tape at the top right, rotated `+1.4°`, holding the
+  shop name, meta, note, action and the next-plate slip.
+- **Next plate:** dashed slip inside the card: a taped thumbnail, the label and the plate number.
 
 ### Archive tile
-Photograph with natural ratio, then `number · date · dish`, then shop name. Current tile: 2 px vermilion rule above the caption and a vermilion number. Hover: 1.02 scale, red number, ink shop name.
+Cream sheet, 8 px padding, tape at the top, rotation alternating by column. Current tile:
+dashed oxblood outline. Hover: the tile straightens and lifts 3 px.
 
 ### Map and sheet
-- **List:** surface ground, hairline separators, active row on paper with a 2 px red bottom rule, 72 px tall.
+- **Ledger:** cream sheet, 1 px rule, rotated `-0.4°`, canvas on the left and list at 290 px.
+- **List:** surface ground, hairline separators, active row cream with an oxblood rule.
 - **Marker:** one per site; a count badge when several places share an address.
-- **Popup:** paper slip, ink text, 1 px border, no shadow, scrollable content.
-- **Sheet (phones):** paper panel with a dimming scrim, `aria-modal`, focus trapped while open, Escape or the scrim closes it. Visit history scrolls inside; the Maps link is pinned outside the scroll area so it is always reachable.
+- **Popup:** cream slip, ink text, 1 px border.
+- **Sheet (phones):** cream panel with a dimming scrim, `aria-modal`, focus trapped while open,
+  Escape or the scrim closes it. Visit history scrolls inside; the Maps link is pinned outside
+  the scroll area.
 
 ### Navigation and focus
-Wordmark plus three tabs. Focus ring: 2 px vermilion, 3 px offset; archive tiles and place rows use an inset offset so neighbours cannot hide the ring.
+Wordmark plus three tabs on one slip. Focus ring: 2 px oxblood, 3 px offset; archive tiles and
+place rows use an inset offset so neighbours cannot hide the ring.
 
 ## Motion
 
-Three durations only: `0.18s` for hover and colour, `0.3s` for sheet and disclosure, `0.5s` for entering content and image scale, all on `cubic-bezier(.2,.8,.2,1)`.
+Three durations only: `0.18s` for hover and colour, `0.3s` for sheet and disclosure, `0.5s` for
+entering content and image scale, all on `cubic-bezier(.2,.8,.2,1)`.
 
-Cross-view transitions use the View Transitions API: the tapped archive tile and the diary photograph share `view-transition-name: plate-flight` over 420 ms, and returning restores the archive's scroll position. Everything above is disabled under `prefers-reduced-motion: reduce`.
-
-## Themes
-
-Seven additional worlds can be switched on top of Paper Editorial from the masthead picker;
-`paper` is the base above and stays the default. A theme redeclares the token contract and
-adds the structural move that makes it legible; it never forks `styles.css`, never changes a
-route, the data file, or a photograph's aspect ratio.
-
-- **Aurora** — `#070d18` ground, `#5ef2c2` accent, Kanit 300. Three blurred bands and a star
-  field drift behind a translucent dark page; photographs carry a mint glow. Uses the dark
-  Esri canvas with labels on a reference layer.
-- **Japandi** — `#efeae0` ground, `#9a5236` accent, Taviraj. Warm neutral paper, an organic
-  blob behind the page, the diary photograph arch-cropped on a soft raised panel.
-- **Vaporwave** — `#140930` ground, `#ff59e0` accent, Chakra Petch 700. A perspective neon grid
-  at the horizon, chrome-edged wordmark with chromatic fringes, magenta/cyan type. Dark canvas.
-- **Bento** — `#eef1f5` ground, `#175a8a` accent, Kanit 600. Every element is its own rounded,
-  separately shadowed tile; the diary is a photograph tile and a notes tile on a board.
-- **Kawaii** — `#fff5f8` ground, `#c2185b` accent, Mali. Pill tabs and filters, dashed pink
-  paper edges, bubblegum drop shadows.
-- **Scrapbook** — `#efe6d4` ground, `#a8322a` accent, Sriracha. Kraft paper with grain, taped
-  and tilted photo sheets, dashed rules, hand-set headings.
-- **Glass** — `#edf1ff` ground, `#4b47d6` accent, Mitr. A blurred colour field behind frosted
-  panels and a translucent masthead.
-
-### Rules that hold in every theme
-
-- Same token contract: `--ground`, `--paper`, `--surface`, `--ink`, `--secondary`, `--accent`,
-  `--accent-deep`, `--rule`, `--rule-strong`, `--photo-well`, `--error`, `--display`, `--body`,
-  `--label`, `--radius`, `--shadow`.
-- Every display face carries Thai glyphs, self-hosted as latin and thai subsets. No theme may
-  let a shop name fall back to a different family than its Latin.
-- Contrast is measured on the real surface: body and labels ≥ 4.5:1, display ≥ 3:1. Verified in
-  all eight worlds at 390 px and 1280 px.
-- The photograph may gain a radius, a mount or a frame; it may never be cropped for tidiness.
-- Controls stay ≥ 44 px with a visible focus ring; `prefers-reduced-motion` still disables every
-  transition, including the aurora and glass drifts.
-- Panel treatments (borders, radii, padding around `.plate` and `.plate-side`) exist only above
-  600 px, where the diary is two columns; below that the same content stacks without nesting.
-
-Theme detail, including the token table, lives in `docs/themes.md`.
-
-## Theme compositions
-
-Themes are not recolourings: each world composes the same markup differently. Only placement,
-ordering and framing change — the DOM, routes, focus order and aria relationships are identical,
-so every keyboard path and the View Transitions plate flight keep working.
-
-| Theme | Diary | Archive | Map |
-|---|---|---|---|
-| Paper | 70/30 split: photograph left, notes right | masonry, 4 columns | list beside the map |
-| Aurora | full-bleed photography; title and next plate over a bottom scrim | masonry | floating ledger over the canvas |
-| Japandi | one centred column; caption beneath an arch-cropped print | masonry, centred captions | canvas on top, places as a wide strip |
-| Vaporwave | 58/42 split; oversized uppercase title, terminal panel right | masonry | canvas first, list panel at the right |
-| Bento | photo tile spanning two columns, notes as separate compartments | uniform grid, some cells span two | two separate tiles, list and map |
-| Kawaii | stacked card, round plate stamp on the corner | card grid with alternating tilt | pill row above the canvas |
-| Scrapbook | polaroid print left, taped index card right | pinboard grid of taped prints | canvas first, taped sheet at the right |
-| Glass | full-bleed photo with the frosted panel overlapping its corner | masonry | floating panel over the canvas |
-
-### Rules that hold in every composition
-
-- The markup does not branch per theme. `app.js` builds one DOM; the composition is CSS.
-- A photograph is never cropped to tidy a layout, in any theme, except Aurora's deliberate
-  full-bleed cover where the margin is the effect and the whole plate is still reachable in
-  the archive.
-- Every composition collapses to a single column at 600 px, and the plate always precedes its
-  caption in reading order.
-- The archive switches between masonry (a JS pass places tiles in the shortest column) and a
-  CSS grid per theme; switching theme re-lays it out if that view is on screen.
-- Controls keep the same minimums and the same focus rings in every world.
-
-Detail lives in `theme-layouts.css` and `docs/themes.md`.
+Cross-view transitions use the View Transitions API: the tapped archive tile and the diary
+photograph share `view-transition-name: plate-flight` over 420 ms, and returning restores the
+archive's scroll position. Everything is disabled under `prefers-reduced-motion: reduce`,
+including the tilt transitions.
 
 ## Do's and Don'ts
 
 ### Do
-- Keep red to marks and actions; one red per component.
-- Let the photograph keep its own aspect ratio, always.
-- Keep every control at least 44 px with a visible red focus ring.
+- Keep oxblood to marks and actions; one oxblood per component.
+- Tape and tilt anything that reads as a sheet.
+- Keep the photograph's own aspect ratio, always.
+- Keep every control at least 44 px with a visible oxblood focus ring.
 - Announce state in words (`Khao Kha Mu · 25 of 36 plates`), not colour alone.
 
 ### Don't
-- Don't add cards, shadows, rounded panels, gradients, or glass.
-- Don't introduce a second accent colour; ink is a neutral mark.
+- Don't add cards, rounded panels, gradients, or glassy blur.
+- Don't introduce a second accent colour; ink and tape are materials, not accents.
 - Don't crop a photograph to make a grid look tidier.
+- Don't rotate text blocks; text stays upright, only sheets tilt.
 - Don't invent shops, photographs, ratings, or prices.
