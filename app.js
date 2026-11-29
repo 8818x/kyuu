@@ -8,12 +8,26 @@ const dishNames = {
   Noodles: "Noodles"
 };
 
-const TYPE_COLORS = ["#2f6f5e", "#2f5b8f", "#8a4f19", "#7a3f6e", "#3f6b2f", "#8f3b3b"];
-function typeColor(type) {
-  const known = { PadThaiHoiTod: 0, Roti: 1, ALaCarte: 2, KhaoKhaMu: 3, Noodles: 4};
-  if (type in known) return TYPE_COLORS[known[type]];
-  const types = recordTypes.filter((t) => t !== "All");
-  return TYPE_COLORS[types.indexOf(type) % TYPE_COLORS.length];
+/* Dish is told apart by SHAPE, not hue: the system allows one accent, so five colours would
+   be five accents, and colour alone is the one channel a colour-blind visitor cannot read.
+   Every mark is drawn centre-out on a 28 x 28 grid so one glyph serves both the pin and the key. */
+const DISH_MARKS = {
+  PadThaiHoiTod: () => '<circle cx="14" cy="14" r="4.4"/>',
+  Roti: () => '<circle cx="14" cy="14" r="4" fill="none" stroke-width="2.6"/>',
+  ALaCarte: () => '<rect x="10" y="10" width="8" height="8"/>',
+  KhaoKhaMu: () => '<path d="M14 9.4 18.6 17.6H9.4Z"/>',
+  Noodles: () => '<path d="M10.2 14h7.6M14 10.2v7.6" stroke-width="2.6" stroke-linecap="round"/>'
+};
+
+function dishMark(type) {
+  const draw = DISH_MARKS[type];
+  return draw ? draw() : DISH_MARKS.PadThaiHoiTod();
+}
+
+/** The dish glyph alone, at a size, in a colour — used by the map key. */
+function glyphSvg(type, color, size) {
+  return '<svg class="dish-glyph" width="' + size + '" height="' + size + '" viewBox="0 0 28 28" ' +
+    'fill="' + color + '" stroke="' + color + '" aria-hidden="true">' + dishMark(type) + "</svg>";
 }
 
 function typesOf(entry) {
@@ -34,6 +48,7 @@ let selectedPlateId = null;
 let map = null;
 let markers = new Map();
 let sites = new Map();
+let markerSignature = null;
 let selectedShopKey = null;
 let sheetTrigger = null;
 let popupTrigger = null;
@@ -56,6 +71,21 @@ const statusEl = $("status");
 const sheet = $("sheet");
 const listToggle = $("list-toggle");
 const ledgerList = document.querySelector(".ledger-list");
+
+/* ---------- Boot-time copy ---------- */
+
+/* The only sentence a stranger needs: what this is, and how much of it there is.
+   Every number is counted from the record, never written by hand. */
+function renderAbout() {
+  const box = $("about");
+  if (!box) return;
+  const plates = entries.length;
+  const shops = shopGroups().size;
+  const dishes = recordTypes.length;
+  box.textContent = "One person's meals in Thailand · " + plates + (plates === 1 ? " plate" : " plates")
+    + " · " + shops + (shops === 1 ? " shop" : " shops")
+    + " · " + dishes + (dishes === 1 ? " dish" : " dishes");
+}
 
 /* ---------- helpers ---------- */
 
@@ -213,6 +243,9 @@ function selectPlate(id, keepFocus = true) {
   if (!item) return;
   selectedPlateId = id;
   setLast(id);
+  // Every plate gets an address, so a meal can be sent to someone else.
+  const hash = "#/e/" + encodeURIComponent(id);
+  if (location.hash !== hash) history.pushState(null, "", hash);
   renderDiary();
   announce("Plate " + plateNumber(item.entry) + ", " + (item.entry.shop || "untitled"));
 }
@@ -307,7 +340,6 @@ function makeFeatured(item, list, isEntering) {
   const el = document.createElement("article");
   el.className = "feature" + (isEntering ? " is-entering" : "");
   el.dataset.id = id;
-
   const media = document.createElement("figure");
   media.className = "plate";
   if (photos.length) {
@@ -320,7 +352,15 @@ function makeFeatured(item, list, isEntering) {
       media.classList.add("is-missing");
       img.hidden = true;
     };
-    media.appendChild(photoNode(img, displaySrc(entry)));
+    // The photograph is the one object a visitor will try to touch. It opens a 1:1 view
+    // in place, and stays a real button so the keyboard can reach it the same way.
+    const zoom = document.createElement("button");
+    zoom.type = "button";
+    zoom.className = "plate-open";
+    zoom.setAttribute("aria-label", "Open the photograph of " + (entry.shop || "this plate") + " full size");
+    zoom.appendChild(photoNode(img, displaySrc(entry)));
+    zoom.addEventListener("click", () => openLightbox(entry));
+    media.appendChild(zoom);
   } else {
     media.classList.add("is-missing");
   }
@@ -354,7 +394,7 @@ function makeFeatured(item, list, isEntering) {
   if (onMap) head.appendChild(onMap);
   appendNote(head, entry);
 
-  col.append(head, makeNextPlate(list, item));
+  col.append(head, makeDishKey(), makeNextPlate(list, item));
   el.append(media, col);
   return el;
 }
@@ -500,7 +540,7 @@ function makeArchiveTile(item) {
   img.decoding = "async";
   img.draggable = false;
   img.width = 400;
-  img.height = 267;
+  img.height = 266;
   img.onerror = () => { img.hidden = true; };
   mat.appendChild(photoNode(img, thumbSrc(entry)));
 
@@ -616,7 +656,7 @@ function openPlateFromArchive(id, tile, fromKeyboard = false) {
   if (img && item && preloaded.has(warmSrc)) swapPhoto(img, displaySrc(item.entry));
 
   const land = () => {
-    goRoute("#/diary");
+    goRoute("#/e/" + encodeURIComponent(id));
     const plate = featuredBox.querySelector(".plate-photo");
     if (plate) plate.style.viewTransitionName = FLIGHT;
     window.scrollTo(0, 0);
@@ -672,57 +712,124 @@ function makeMeta(entry) {
   return meta;
 }
 
+/* ---------- Photograph, full size ---------- */
+
+/* A plate is one real photograph, so looking at it closely is the point of the page.
+   The lightbox opens in place over the diary: Escape, the close button or the backdrop
+   closes it, and focus always returns to the button that opened it. */
+const lightbox = $("lightbox");
+const lightboxFrame = lightbox.querySelector(".lightbox-frame");
+const lightboxCaption = $("lightbox-caption");
+// Built here rather than in the markup: an <img> with no src is a broken-image box on first
+// paint, and the lightbox only ever shows a photograph the visitor asked for.
+const lightboxPhoto = document.createElement("img");
+lightboxPhoto.id = "lightbox-photo";
+lightboxPhoto.className = "lightbox-photo";
+lightboxPhoto.alt = "";
+lightboxFrame.insertBefore(lightboxPhoto, lightboxCaption);
+let lightboxTrigger = null;
+
+function openLightbox(entry) {
+  if (!entry) return;
+  lightboxTrigger = document.activeElement;
+  lightboxPhoto.src = displaySrc(entry);
+  lightboxPhoto.alt = entry.shop ? "Photograph from " + entry.shop : "Plate photograph";
+  const bits = ["PLATE " + plateNumber(entry), formatDate(entry.date), dishLabel(typesOf(entry))];
+  lightboxCaption.replaceChildren(document.createTextNode(bits.filter(Boolean).join(" · ")));
+  if (entry.shop) {
+    const name = document.createElement("span");
+    name.className = "lightbox-shop";
+    name.lang = "th";
+    name.textContent = " · " + entry.shop;
+    lightboxCaption.appendChild(name);
+  }
+  lightbox.setAttribute("aria-hidden", "false");
+  lightbox.dataset.open = "true";
+  document.body.classList.add("lightbox-open");
+  $("lightbox-close").focus({ preventScroll: true });
+}
+
+function closeLightbox() {
+  if (lightbox.dataset.open !== "true") return;
+  lightbox.dataset.open = "false";
+  lightbox.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("lightbox-open");
+  if (lightboxTrigger && document.contains(lightboxTrigger)) lightboxTrigger.focus({ preventScroll: true });
+  lightboxTrigger = null;
+}
+
+$("lightbox-close").addEventListener("click", closeLightbox);
+lightbox.addEventListener("click", (event) => {
+  if (event.target === lightbox) closeLightbox();
+});
+
 /* ---------- Map ---------- */
 
-function pinSvg(color) {
+/* One silhouette, one accent colour, and the dish carried inside it as a white glyph. */
+function pinSvg(type) {
   return '<svg width="28" height="38" viewBox="0 0 28 38" aria-hidden="true">' +
     '<path d="M14 36.5S2.5 23.2 2.5 14a11.5 11.5 0 0 1 23 0c0 9.2-11.5 22.5-11.5 22.5Z" ' +
-    'fill="' + color + '" stroke="#ffffff" stroke-width="2.2"/>' +
-    '<circle cx="14" cy="14" r="4" fill="#ffffff"/></svg>';
+    'fill="#16594f" stroke="#ffffff" stroke-width="2.2"/>' +
+    '<g transform="translate(0 .6)" fill="#ffffff" stroke="#ffffff">' + dishMark(type) + "</g></svg>";
 }
 
 function pinIcon(entry) {
-  const color = typeColor(typesOf(entry)[0] || "All");
+  const type = typesOf(entry)[0] || "All";
   return L.divIcon({
     className: "map-pin",
-    html: pinSvg(color),
+    html: pinSvg(type),
     iconSize: [28, 38],
     iconAnchor: [14, 38],
     popupAnchor: [0, -34]
   });
 }
 
-/* Places within ~70 m of each other share one marker: several shops inside the
-   same food court would otherwise pile into a single unreadable blob. */
-const SITE_RADIUS = 0.00015;
+/* Places that land within ~34 px of each other at the current zoom share one marker, because
+   that is the only distance that means anything to a visitor looking at the rendered map.
+   Merging by real-world metres (the old ~16 m radius) left five Bangkok pins stacked on one
+   pixel: they overlapped visually but never merged, so only the topmost was clickable.
+   Re-clustered on every zoomend, so zooming in separates them again. */
+const CLUSTER_PX = 34;
 
-function buildSites() {
-  sites = new Map();
-  shopGroups().forEach((group) => {
+function projectPoint(pos) {
+  return map ? map.project(L.latLng(pos), map.getZoom()) : L.point(pos[1] * 1e5, -pos[0] * 1e5);
+}
+
+function clusterSites(groups) {
+  const clusters = [];
+  groups.forEach((group) => {
     const pos = groupPosition(group);
     if (!pos) return;
-    let site = null;
-    sites.forEach((candidate) => {
-      if (site) return;
-      if (Math.abs(candidate.pos[0] - pos[0]) <= SITE_RADIUS &&
-          Math.abs(candidate.pos[1] - pos[1]) <= SITE_RADIUS) site = candidate;
+    const p = projectPoint(pos);
+    let target = null;
+    clusters.forEach((candidate) => {
+      if (target) return;
+      if (candidate.p.distanceTo(p) <= CLUSTER_PX) target = candidate;
     });
-    if (!site) {
-      site = { key: "site-" + sites.size, pos, groups: [] };
-      sites.set(site.key, site);
+    if (!target) {
+      target = { p, pos, groups: [] };
+      clusters.push(target);
     }
-    site.groups.push(group.key);
+    target.groups.push(group.key);
   });
+  return clusters.map((c, i) => ({ key: "site-" + i, pos: c.pos, groups: c.groups }));
+}
+
+/** Fingerprint of the current clustering, so markers are only rebuilt when it really changes. */
+function clusterSignature(list) {
+  return list.map((site) => site.groups.slice().sort().join("+")).sort().join("|");
 }
 
 function siteIcon(site) {
   const first = shopGroups().get(site.groups[0]);
-  const color = typeColor(typesOf(first.visits[0].entry)[0] || "All");
+  const type = typesOf(first.visits[0].entry)[0] || "All";
   const many = site.groups.length > 1;
-  const badge = many ? '<span class="pin-dot" aria-hidden="true"></span>' : "";
+  const badge = many
+    ? '<span class="pin-count" aria-hidden="true">' + site.groups.length + "</span>"
+    : "";
   return L.divIcon({
-    className: "map-pin",
-    html: '<span class="pin-wrap">' + pinSvg(color) + badge + "</span>",
+    className: "map-pin" + (many ? " is-stacked" : ""),
+    html: '<span class="pin-wrap">' + pinSvg(type) + badge + "</span>",
     iconSize: [28, 38],
     iconAnchor: [14, 38],
     popupAnchor: [0, -34]
@@ -744,14 +851,17 @@ function siteLabel(site) {
     const count = group.visits.length;
     return group.shop + ", " + dishLabel(latest.type) + (count > 1 ? ", " + count + " visits" : "");
   }
-  return site.groups.length + " places at this address";
-}
+  return site.groups.length + " places in one spot. Zoom in to separate them.";}
 
 function sitePopup(site) {
   const box = document.createElement("div");
   const title = document.createElement("strong");
   title.textContent = site.groups.length + " places here";
   box.appendChild(title);
+  const note = document.createElement("p");
+  note.className = "site-note";
+  note.textContent = "One marker, because they share a spot on the map.";
+  box.appendChild(note);
   const list = document.createElement("div");
   list.className = "site-list";
   site.groups.forEach((groupKey) => {
@@ -759,8 +869,12 @@ function sitePopup(site) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "site-choice";
-    btn.textContent = group.shop;
-    btn.lang = "th";
+    const latest = group.visits[0].entry;
+    btn.innerHTML = glyphSvg(typesOf(latest)[0] || "All", "currentColor", 14);
+    const name = document.createElement("span");
+    name.lang = "th";
+    name.textContent = group.shop;
+    btn.appendChild(name);
     btn.addEventListener("click", () => {
       map.closePopup();
       activateShop(groupKey, btn);
@@ -779,7 +893,6 @@ function openSite(site, trigger) {
   const marker = markers.get(site.key);
   selectedShopKey = null;
   highlightShop(null);
-  map.setView(site.pos, Math.max(map.getZoom(), 17), { animate: !prefersReducedMotion() });
   popupTrigger = trigger || marker?.getElement() || null;
   L.popup({ offset: [0, -34] })
     .setLatLng(site.pos)
@@ -1109,19 +1222,79 @@ function renderMapOutliers() {
   box.replaceChildren(text, btn);
 }
 
-function updateMapMarkers() {
+/* Five lines of tile credit were eating 16% of the phone map. Split it into a short prefix
+   that always shows and a detail that opens on tap: attribution stays reachable, the canvas
+   gets its height back. */
+function collapseAttribution() {
+  const credit = document.querySelector(".leaflet-control-attribution");
+  if (!credit || credit.dataset.split === "true") return;
+  credit.dataset.split = "true";
+  const full = credit.innerHTML.replace(/^\s*Tiles\s*/, "");
+  credit.replaceChildren();
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "attribution-toggle";
+  toggle.textContent = "Esri";
+  toggle.setAttribute("aria-expanded", "false");
+  const detail = document.createElement("span");
+  detail.className = "attribution-detail";
+  detail.innerHTML = full;
+  toggle.addEventListener("click", () => {
+    const open = !credit.classList.contains("is-open");
+    credit.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  });
+  credit.append(toggle, detail);
+}
+
+/* Rebuild the marker layer from the current clustering. Markers are recreated rather than
+   moved because a cluster's icon, badge and label all change with its membership. */
+function syncMarkers() {
   if (!map) return;
   const allowed = new Set(visibleMapGroups().map((group) => group.key));
+  const groups = [];
+  shopGroups().forEach((group) => {
+    if (allowed.has(group.key)) groups.push(group);
+  });
+  const next = clusterSites(groups);
+  const signature = clusterSignature(next);
+  if (signature === markerSignature) return;
+  markerSignature = signature;
+
+  markers.forEach((marker) => {
+    marker.off();
+    map.removeLayer(marker);
+  });
+  markers = new Map();
+  sites = new Map();
+  next.forEach((site) => {
+    sites.set(site.key, site);
+    const label = siteLabel(site);
+    const marker = L.marker(site.pos, { icon: siteIcon(site), title: label, keyboard: true });
+    marker.on("add", () => {
+      const node = marker.getElement();
+      if (node) {
+        node.setAttribute("aria-label", label);
+        node.setAttribute("role", "button");
+        node.classList.toggle("is-active", site.groups.includes(selectedShopKey));
+      }
+    });
+    marker.on("click", () => openSite(site, marker.getElement()));
+    marker.addTo(map);
+    markers.set(site.key, marker);
+  });
+}
+
+function updateMapMarkers() {
+  if (!map) return;
+  syncMarkers();
+  // The densest-cluster choice must run on the places themselves, not on the markers:
+  // a merged marker hides how many places it holds, and picking "the spot with the most
+  // markers" would zoom to a lone holiday pin instead of the Bangkok cluster.
   const points = [];
-  markers.forEach((marker, siteKey) => {
-    const site = sites.get(siteKey);
-    const visible = site ? site.groups.some((groupKey) => allowed.has(groupKey)) : false;
-    if (visible && site) {
-      if (!map.hasLayer(marker)) marker.addTo(map);
-      points.push(site.pos);
-    } else if (map.hasLayer(marker)) {
-      map.removeLayer(marker);
-    }
+  visibleMapGroups().forEach((group) => {
+    const pos = groupPosition(group);
+    if (pos) points.push(pos);
   });
   if (!points.length) {
     mapOutliers = [];
@@ -1162,20 +1335,11 @@ function ensureMap() {
     }
   });
 
-  buildSites();
-  sites.forEach((site) => {
-    const label = siteLabel(site);
-    const marker = L.marker(site.pos, { icon: siteIcon(site), title: label, keyboard: true });
-    marker.on("add", () => {
-      const node = marker.getElement();
-      if (node) {
-        node.setAttribute("aria-label", label);
-        node.setAttribute("role", "button");
-        node.classList.toggle("is-active", site.groups.includes(selectedShopKey));
-      }
-    });
-    marker.on("click", () => openSite(site, marker.getElement()));
-    markers.set(site.key, marker);
+  map.on("zoomend", () => {
+    markerSignature = null;
+    syncMarkers();
+    highlightShop(selectedShopKey);
+    if (selectedShopKey) movePlaceFlag(selectedShopKey);
   });
 
   map.on("popupclose", () => {
@@ -1183,7 +1347,9 @@ function ensureMap() {
     popupTrigger = null;
   });
   map.on("click", closeSheet);
+
   updateMapMarkers();
+  collapseAttribution();
   requestAnimationFrame(() => map.invalidateSize());
 
   let missing = 0;
@@ -1194,6 +1360,7 @@ function ensureMap() {
 /* keyboard activation for leaflet pins */
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
+    if (lightbox.dataset.open === "true") { closeLightbox(); return; }
     closeSheet();
     if (map) map.closePopup();
     if (archiveReturn && !diaryPanel.hidden) { returnToArchive(); return; }
@@ -1295,6 +1462,48 @@ $("filter-clear").addEventListener("click", () => setFilter(filters[0]));
 
 /* ---------- Filters and routing ---------- */
 
+/* The key the map never had: which glyph is which dish, and how many plates each holds.
+   Shapes, not hues, so it survives colour blindness and the one-accent rule. */
+function dishKeyRows() {
+  const kinds = recordTypes.filter((type) =>
+    entries.some((entry) => typesOf(entry).includes(type)));
+  return kinds.map((type) => {
+    const row = document.createElement("span");
+    row.className = "key-row";
+    row.innerHTML = glyphSvg(type, "currentColor", 13);
+    const name = document.createElement("span");
+    name.className = "key-name";
+    name.textContent = dishLabel(type);
+    const count = document.createElement("span");
+    count.className = "key-count";
+    count.textContent = pad(entries.filter((entry) => typesOf(entry).includes(type)).length);
+    row.append(name, count);
+    return row;
+  });
+}
+
+function renderMapKey() {
+  const box = $("map-key");
+  if (!box) return;
+  box.replaceChildren(...dishKeyRows());
+}
+
+/* The index card's lower half was blank paper. It now carries the same key the map uses:
+   what the dishes are, and how many plates each — the one thing a stranger arriving from a
+   link cannot guess, and the only part of the card that is not already in the photograph. */
+function makeDishKey() {
+  const wrap = document.createElement("div");
+  wrap.className = "card-key";
+  const label = document.createElement("span");
+  label.className = "card-key-label";
+  label.textContent = "Dishes";
+  const rows = document.createElement("div");
+  rows.className = "card-key-rows";
+  rows.append(...dishKeyRows());
+  wrap.append(label, rows);
+  return wrap;
+}
+
 /* Six dish names with counts did not fit on one line, so the strip wrapped and pushed the
    page down. A select holds the same information in one row at every width. */
 function updateFilters() {
@@ -1344,11 +1553,17 @@ const tabButtons = [["diary", "Diary"], ["archive", "Archive"], ["map", "Map"]].
   return b;
 });
 
+/* Returns { view: null } for a hash that is not a route: the skip link sets #main, and
+   treating that as "diary" would silently drag a keyboard user off the Map. */
 function parseRoute() {
-  const view = location.hash.replace(/^#\/?/, "");
-  if (view === "map") return { view: "map" };
-  if (view === "archive") return { view: "archive" };
-  return { view: "diary" };
+  const raw = location.hash.replace(/^#\/?/, "");
+  if (!raw) return { view: "diary" };
+  const plate = raw.match(/^e\/(.+)$/);
+  if (plate) return { view: "entry", id: decodeURIComponent(plate[1]) };
+  if (raw === "map") return { view: "map" };
+  if (raw === "archive") return { view: "archive" };
+  if (raw === "diary") return { view: "diary" };
+  return { view: null };
 }
 
 /* The dish filter belongs to the Map, so it lives in the map panel at every size:
@@ -1397,24 +1612,28 @@ function syncFilterState(view) {
 
 function renderRoute() {
   const route = parseRoute();
+  // A hash that is not a route (#main from the skip link) must leave the view alone.
+  if (!route.view) return;
   closeSheet();
   if (map) map.closePopup();
   syncLayout();
   updateFilters();
-  filterBox.hidden = route.view !== "map";
-  filterBox.parentElement.hidden = route.view !== "map";
+  const panel = route.view === "entry" ? "diary" : route.view;
+  filterBox.hidden = panel !== "map";
+  filterBox.parentElement.hidden = panel !== "map";
   tabButtons.forEach((b) => {
-    b.setAttribute("aria-pressed", String(b.dataset.tab === route.view));
+    b.setAttribute("aria-pressed", String(b.dataset.tab === panel));
   });
-  diaryPanel.hidden = route.view !== "diary";
-  archivePanel.hidden = route.view !== "archive";
-  mapPanel.hidden = route.view !== "map";
-  if (route.view !== "diary") document.body.classList.remove("diary-few");
-  archiveBack.hidden = route.view !== "diary" || !archiveReturn;
-  syncFilterState(route.view);
+  diaryPanel.hidden = panel !== "diary";
+  archivePanel.hidden = panel !== "archive";
+  mapPanel.hidden = panel !== "map";
+  if (panel !== "diary") document.body.classList.remove("diary-few");
+  archiveBack.hidden = panel !== "diary" || !archiveReturn;
+  syncFilterState(panel);
 
   if (route.view === "map") {
     renderShopList();
+    renderMapKey();
     ensureMap();
     announce("Map view. " + (entries.length === 1 ? "1 entry." : entries.length + " entries."));
   } else if (route.view === "archive") {
@@ -1425,8 +1644,21 @@ function renderRoute() {
     renderArchive();
     announce("Archive view. " + (entries.length === 1 ? "1 plate." : entries.length + " plates."));
   } else {
+    // #/e/<id> is a plate with its own address: it renders the Diary at that plate, so a
+    // shared link lands on the meal it names instead of the newest one.
+    if (route.view === "entry" && diaryList().some((x) => entryId(x.entry, x.index) === route.id)) {
+      selectedPlateId = route.id;
+      setLast(route.id);
+    }
     renderDiary();
-    announce("Diary view. " + (entries.length === 1 ? "1 entry." : entries.length + " entries."));
+    if (route.view === "entry") {
+      const item = diaryList().find((x) => entryId(x.entry, x.index) === selectedPlateId);
+      announce(item
+        ? "Plate " + plateNumber(item.entry) + ", " + (item.entry.shop || "untitled") + "."
+        : "Plate not found.");
+    } else {
+      announce("Diary view. " + (entries.length === 1 ? "1 entry." : entries.length + " entries."));
+    }
   }
   window.scrollTo(0, archiveReturn && route.view === "archive" ? archiveReturn.scrollY : 0);
 }
@@ -1450,6 +1682,7 @@ window.addEventListener("resize", () => {
 /* ---------- boot ---------- */
 
 tabsBox.append(...tabButtons);
+renderAbout();
 filterBox.addEventListener("change", () => setFilter(filterBox.value));
 ledgerList.dataset.expanded = isPhone() ? "false" : "true";
 updateFilters();

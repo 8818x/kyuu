@@ -6,7 +6,7 @@
   <title>Kyuu</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=168">
+  <link rel="stylesheet" href="styles.css?v=177">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -28,6 +28,7 @@
         <a class="wordmark" href="#/diary">Kyuu</a>
         <nav id="tabs" class="page-tabs" aria-label="View"></nav>
       </div>
+      <p id="about" class="about"></p>
       <div class="filter-row">
         <label class="filter-pick" for="filters">
           <span class="filter-pick-label">Dish</span>
@@ -40,7 +41,7 @@
       </div>
     </header>
 
-    <main id="main" class="content">
+    <main id="main" class="content" tabindex="-1">
       <p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
 
       <section id="diary-panel" aria-label="Diary" tabindex="-1">
@@ -68,6 +69,7 @@
             <button id="list-toggle" class="list-toggle" type="button" aria-expanded="true" aria-controls="list-body">
               <span>Places</span><span id="map-count" class="map-count"></span>
             </button>
+            <div id="map-key" class="map-key" aria-label="Dish key"></div>
             <p id="map-outliers" class="map-outliers" hidden></p>
             <div id="list-body" class="list-body">
               <div id="shop-items" class="shop-items"></div>
@@ -101,8 +103,19 @@
     </div>
   </div>
 
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" aria-hidden="true">
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close photograph">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+        <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <figure class="lightbox-frame">
+      <figcaption id="lightbox-caption" class="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="data/entries.js?v=168"></script>
-  <script src="app.js?v=168"></script>
+  <script src="data/entries.js?v=177"></script>
+  <script src="app.js?v=177"></script>
 </body>
 </html>

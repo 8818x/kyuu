@@ -136,7 +136,7 @@ colour on the page.
 
 **Key Characteristics:**
 - Sepia ground `#e8dfcb`, cream sheets `#fbf7ee`, print mount `#fffdf7`, ink `#2d2720`.
-- One accent, teal `#16594f`, used for plate numbers, active tabs and rules — never a fill.
+- One accent, teal `#16594f`, used for plate numbers, active tabs, rules and every map marker — never a fill.
 - Sriracha for headings (a brush face with real Thai glyphs), Anuphan for reading and labels.
 - Hand-made edges: 1–2 px rules, dashed separators, a degree or so of rotation on every sheet.
 - Tape is a material in the system: a translucent tan strip with white edges, always at the
@@ -144,23 +144,35 @@ colour on the page.
 
 ## The three views
 
-Routes are hash-based: `#/diary` (default), `#/archive`, `#/map`.
+Routes are hash-based: `#/diary` (default), `#/archive`, `#/map`, and `#/e/<id>` for one plate.
+
+A plate has an address because a plate is the thing a visitor would send to someone. `#/e/<id>`
+renders the Diary at that plate, so a shared link lands on the meal it names.
 
 ### Diary — a print and an index card
 Two columns: the print **62**, the card **38**. The photograph is mounted on a cream sheet
 with a wide bottom margin (a polaroid's chin), taped at the top centre and rotated `-1.2°`.
-The card beside it carries the shop name, meta, any note and the **On the map** action, taped
-at its top right and rotated `+1.4°` the other way, so the two sheets lean against each other.
-The **Next plate** preview sits inside the card as a dashed slip.
+The photograph is a button: it opens the plate full size in place. The card beside it carries
+the shop name, meta, any note, the **On the map** action, the dish key and the **Next plate**
+slip, taped at its top right and rotated `+1.4°` the other way, so the two sheets lean against
+each other.
 
 Below 900 px the two columns stack: print above, card below, both keeping their tape and tilt.
+
+### Photograph, full size
+The plate opens over the page on a near-black ground at its own aspect ratio, with a one-line
+caption (`PLATE 036 · Apr 2, 2026 · Roti · โรตีเจ้าฟ้า`). Escape, the close button or the
+backdrop closes it and focus returns to the photograph.
 
 ### Archive — a pinboard
 An even three-column grid of taped prints (two columns below 900 px). Every tile is a cream
 sheet with 8 px padding, a tape strip at the top, and a rotation that alternates by column so
 the board reads as pinned rather than ruled. Captions are `number · date · dish` over the shop
-name. The current plate takes a dashed teal outline. Batches of 40 with an
-IntersectionObserver "load more".
+name. The current plate takes a dashed teal outline on the sheet's own edge. Batches of 40 with
+an IntersectionObserver "load more".
+
+Thumbnails are 3:2, cut from the same centred window as the display image, in both AVIF and
+WebP. One plate cannot wear two compositions, and two codecs cannot produce two tile heights.
 
 ### Map — the canvas first
 The canvas takes the wide column and the places list sits at 290 px on the right, separated by
@@ -212,9 +224,12 @@ A 66 px rail on the left (44 px on phones, 38 px under 380 px), a tilted masthea
 kraft reading area with a `clamp(20px, 4vw, 56px)` gutter, capped at 1560 px. Breakpoints at
 900 px, 600 px and 380 px only.
 
-The masthead holds the wordmark and the three tabs on one cream slip; the dish filter strip
-sits below it inside the map view on phones, so the masthead keeps a constant height across
-views. When a filter is active outside the Map, a state line appears under the masthead.
+The masthead holds the wordmark, the three tabs on one cream slip, and one line under it that
+says what the page is (`One person's meals in Thailand · 36 plates · 7 shops · 5 dishes`, every
+number counted from the record). The dish filter strip sits below it inside the map view on
+phones, so the masthead keeps a constant height across views. When a filter is active outside
+the Map, a bordered slip appears under that line with the clear action beside the sentence that
+explains it, not at the far edge of the row.
 
 Rhythm: 8 px inside groups, 16 px base, 32 px between blocks, 64 px between sections. More
 space above a heading than below it.
@@ -254,6 +269,16 @@ dashed teal outline. Hover: the tile straightens and lifts 3 px.
 
 ### Map and sheet
 - **Ledger:** cream sheet, 1 px rule, rotated `-0.4°`, canvas on the left and list at 290 px.
+- **Markers:** one silhouette, teal, with the dish carried inside it as a white glyph — a filled
+  disc, a ring, a square, a triangle and a cross for Pad Thai / Hoi Tod, Roti, A la carte,
+  Khao Kha Mu and Noodles. Shape, not hue: five pin colours would be five accents, and a
+  colour-blind visitor reads none of them. A marker holding several places wears a numbered
+  teal badge, and clicking it lists them in one popup.
+- **Clustering:** places whose markers would land within ~34 px of each other at the current
+  zoom share one marker, re-clustered on `zoomend`. The threshold is a screen distance, not a
+  real-world one: 16 m of Bangkok pavement is one pixel at zoom 14.
+- **Key:** the glyphs repeat as a five-row key in the ledger and again in the diary's index
+  card, so the map's marks are learnable from whichever surface the visitor arrives on.
 - **List:** surface ground, hairline separators, active row cream with a teal rule. Each row
   carries the shop and its most recent date — no tally, since the popup lists the visits.
 - **Visits:** the popup and the phone sheet open with the tally in words (`023 visits`), then
@@ -263,7 +288,8 @@ dashed teal outline. Hover: the tile straightens and lifts 3 px.
   Leaflet cannot clip its top edge.
 - **Google Maps:** a separate action below a rule, with a pin icon. It leaves the record, so
   it does not read as part of the visit history.
-- **Marker:** one per site; a count badge when several places share an address.
+- **Attribution:** collapsed to an `Esri` button that opens the full credit. Five lines of
+  12 px text over a phone map is 16% of the canvas and the loudest thing on the surface.
 - **Popup:** cream slip, ink text, 1 px border.
 - **Sheet (phones):** cream panel with a dimming scrim, `aria-modal`, focus trapped while open,
   Escape or the scrim closes it. Visit history scrolls inside; the Maps link is pinned outside
@@ -289,12 +315,13 @@ including the tilt transitions.
 - Keep teal to marks and actions; one teal per component.
 - Tape and tilt anything that reads as a sheet.
 - Keep the photograph's own aspect ratio, always.
+- Carry the dish in a glyph, not a hue, and repeat the glyph in a key wherever it is used.
 - Keep every control at least 44 px with a visible teal focus ring.
 - Announce state in words (`Khao Kha Mu · 25 of 36 plates`), not colour alone.
 
 ### Don't
 - Don't add cards, rounded panels, gradients, or glassy blur.
 - Don't introduce a second accent colour; ink and tape are materials, not accents.
-- Don't crop a photograph to make a grid look tidier.
+- Don't crop a photograph to make a grid look tidier, and don't cut two codecs from two windows.
 - Don't rotate text blocks; text stays upright, only sheets tilt.
 - Don't invent shops, photographs, ratings, or prices.

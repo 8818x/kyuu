@@ -127,14 +127,25 @@ def dims(path):
     return int(s["width"]), int(s["height"])
 
 
-def make_display(src, dst, codec="webp"):
+def crop_3x2(src):
+    """The centred 3:2 window both derivatives are cut from.
+
+    Both formats must be cut from the same window: when the thumbnail was scaled straight
+    from the square original while the display was cropped to 3:2, the same plate wore two
+    different compositions, and an AVIF thumb (400x400) and its WebP sibling (400x266) gave
+    the archive two different tile heights in two different browsers.
+    """
     w, h = dims(src)
     if w * 2 >= h * 3:
         cw, ch = h * 3 // 2, h
     else:
         cw, ch = w, w * 2 // 3
     cw -= cw % 2; ch -= ch % 2
-    x, y = (w - cw) // 2, (h - ch) // 2
+    return cw, ch, (w - cw) // 2, (h - ch) // 2
+
+
+def make_display(src, dst, codec="webp"):
+    cw, ch, x, y = crop_3x2(src)
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
         "-vf", f"crop={cw}:{ch}:{x}:{y},scale=1200:800",
@@ -144,9 +155,11 @@ def make_display(src, dst, codec="webp"):
 
 
 def make_thumb(src, dst, codec="webp"):
+    cw, ch, x, y = crop_3x2(src)
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
-        "-vf", "scale=400:-2", *encode(codec, "76", AVIF_THUMB_CRF), str(dst)
+        "-vf", f"crop={cw}:{ch}:{x}:{y},scale=400:-2",
+        *encode(codec, "76", AVIF_THUMB_CRF), str(dst)
     ], check=True)
 
 
