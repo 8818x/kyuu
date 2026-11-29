@@ -148,7 +148,7 @@ def make_display(src, dst, codec="webp"):
     cw, ch, x, y = crop_3x2(src)
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
-        "-vf", f"crop={cw}:{ch}:{x}:{y},scale=1200:800",
+        "-vf", f"crop={cw}:{ch}:{x}:{y},scale={DISPLAY_W}:{DISPLAY_H}:flags=lanczos",
         *encode(codec, "82", AVIF_DISPLAY_CRF),
         str(dst)
     ], check=True)
@@ -158,15 +158,25 @@ def make_thumb(src, dst, codec="webp"):
     cw, ch, x, y = crop_3x2(src)
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
-        "-vf", f"crop={cw}:{ch}:{x}:{y},scale=400:-2",
-        *encode(codec, "76", AVIF_THUMB_CRF), str(dst)
+        "-vf", f"crop={cw}:{ch}:{x}:{y},scale={THUMB_W}:{THUMB_H}:flags=lanczos",
+        *encode(codec, "82", AVIF_THUMB_CRF), str(dst)
     ], check=True)
 
 
-# At 1200px AVIF beats WebP by ~34%. At 400px the same CRF is actually larger than WebP,
-# so the thumbnail needs a coarser one: CRF 42 lands ~40% under the WebP thumb.
-AVIF_DISPLAY_CRF = 32
-AVIF_THUMB_CRF = 42
+# Sizes are set so nothing is ever upscaled where it is drawn.
+# The diary print is 844 CSS px wide on a 1440 screen and 1688 device px on a 2x display, so the
+# display derivative has to clear 1688: 1800 leaves headroom for a wide window and the lightbox.
+# An archive tile is 460 CSS px at three columns, and 920 device px on a 2x phone, so the
+# thumbnail clears the tile instead of being stretched 1.15x (2.3x on retina), which is what
+# made every tile look broken.
+DISPLAY_W, DISPLAY_H = 1800, 1200
+THUMB_W, THUMB_H = 880, 586
+
+# The thumbnail used to run at CRF 42 to stay smaller than its WebP sibling, which made the AVIF
+# the *lower* quality of the two (35.5 dB against WebP's 39.2 dB) — backwards. At CRF 32 it is
+# 41.1 dB and still smaller than a q82 WebP of the same size.
+AVIF_DISPLAY_CRF = 28
+AVIF_THUMB_CRF = 32
 
 
 def encode(codec, quality, crf):

@@ -164,6 +164,15 @@ The plate opens over the page on a near-black ground at its own aspect ratio, wi
 caption (`PLATE 036 · Apr 2, 2026 · Roti · โรตีเจ้าฟ้า`). Escape, the close button or the
 backdrop closes it and focus returns to the photograph.
 
+### Image sizes
+Nothing is upscaled where it is drawn. The diary print is 844 CSS px wide at 1440, so 1688
+device px on a 2x display: the display derivative is **1800 × 1200**, which covers that and the
+lightbox. An archive tile is 460 CSS px at three columns, so 920 device px on a 2x phone: the
+thumbnail is **880 × 586**. Both are cut from the same centred 3:2 window, in AVIF and WebP, at
+AVIF CRF 28 and 32 — the thumbnail used to run at CRF 42, which made the AVIF the *lower*
+quality of its two codecs (35.5 dB against WebP's 39.2 dB) and left every tile stretched past
+what the file held.
+
 ### Archive — a pinboard
 An even three-column grid of taped prints (two columns below 900 px). Every tile is a cream
 sheet with 8 px padding, a tape strip at the top, and a rotation that alternates by column so

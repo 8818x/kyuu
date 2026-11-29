@@ -550,8 +550,11 @@ function makeArchiveTile(item) {
   img.loading = "lazy";
   img.decoding = "async";
   img.draggable = false;
-  img.width = 400;
-  img.height = 266;
+  // Reserve the 3:2 box before the file lands. The numbers are the thumbnail's real size, so a
+  // browser with AVIF and one with WebP lay out the same tile, and neither can be stretched past
+  // what the file holds.
+  img.width = 880;
+  img.height = 586;
   img.onerror = () => { img.hidden = true; };
   mat.appendChild(photoNode(img, thumbSrc(entry)));
 
