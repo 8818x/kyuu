@@ -1217,9 +1217,10 @@ function fitMapTo(points, animate = true) {
   });
 }
 
-/* Five lines of tile credit were eating 16% of the phone map. Split it into a short prefix
-   that always shows and a detail that opens on tap: attribution stays reachable, the canvas
-   gets its height back. */
+/* Leaflet prints five lines of tile credit in the map corner, which is 16% of a phone canvas.
+   It cannot be removed — Esri and OpenStreetMap are credited for the data — so it is shortened
+   to a visible short form that opens into the full list. The short form is credit, not a
+   control: it reads "© Esri, OSM" and never names only one party. */
 function collapseAttribution() {
   const credit = document.querySelector(".leaflet-control-attribution");
   if (!credit || credit.dataset.split === "true") return;
@@ -1229,8 +1230,9 @@ function collapseAttribution() {
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = "attribution-toggle";
-  toggle.textContent = "Esri";
+  toggle.textContent = "© Esri, OSM";
   toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-label", "Map credits: Esri and OpenStreetMap. Show all.");
   const detail = document.createElement("span");
   detail.className = "attribution-detail";
   detail.innerHTML = full;
@@ -1238,6 +1240,10 @@ function collapseAttribution() {
     const open = !credit.classList.contains("is-open");
     credit.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Hide" : "© Esri, OSM";
+    toggle.setAttribute("aria-label", open
+      ? "Hide the full map credits"
+      : "Map credits: Esri and OpenStreetMap. Show all.");
   });
   credit.append(toggle, detail);
 }
