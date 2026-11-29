@@ -201,9 +201,6 @@ picture{display:contents}
 .ledger-list{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--surface);border-right:1px solid var(--rule)}
 .list-toggle{display:flex;align-items:baseline;justify-content:space-between;gap:12px;appearance:none;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:default;padding:16px 18px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink)}
 .list-toggle:disabled{opacity:1}
-.pin-legend{display:flex;flex-direction:row;flex-wrap:wrap;gap:14px;padding:12px 18px;border-bottom:1px solid var(--rule);font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);line-height:1.5}
-.pin-key{display:flex;align-items:center;gap:9px}
-.pin-key svg{flex:none}
 .map-outliers{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--rule);font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-meta);color:var(--secondary);line-height:1.5}
 .map-outlier-btn{appearance:none;background:none;border:0;border-bottom:1px solid var(--accent);padding:0 0 2px;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--accent);cursor:pointer;transition:color var(--t-fast) ease,border-color var(--t-fast) ease;min-height:44px;display:inline-flex;align-items:center}
 .map-outlier-btn:hover{color:var(--accent-deep);border-color:var(--accent-deep)}
@@ -236,7 +233,7 @@ picture{display:contents}
 .map-pin{background:none;border:0}
 .map-pin svg{display:block}
 .pin-wrap{position:relative;display:block}
-.pin-count{position:absolute;top:-4px;right:-6px;min-width:17px;height:17px;padding:0 3px;display:grid;place-items:center;background:var(--paper);color:var(--accent);border:1px solid var(--accent);font-family:var(--label);font-size:var(--meta-size);font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.pin-dot{position:absolute;top:0;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid var(--paper);box-shadow:0 0 0 1px rgba(44,37,32,.15)}
 .site-list{display:flex;flex-direction:column;gap:2px;margin-top:8px;min-width:180px}
 .site-choice{appearance:none;background:none;border:0;border-top:1px solid var(--rule);padding:10px 0;text-align:left;font-family:var(--display);font-size:1.02rem;line-height:1.35;color:var(--ink);cursor:pointer;min-height:44px;transition:color var(--t-fast) ease}
 .site-choice:hover{color:var(--accent)}

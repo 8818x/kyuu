@@ -719,8 +719,8 @@ function buildSites() {
 function siteIcon(site) {
   const first = shopGroups().get(site.groups[0]);
   const color = typeColor(typesOf(first.visits[0].entry)[0] || "All");
-  const count = site.groups.length;
-  const badge = count > 1 ? '<span class="pin-count">' + count + "</span>" : "";
+  const many = site.groups.length > 1;
+  const badge = many ? '<span class="pin-dot" aria-hidden="true"></span>' : "";
   return L.divIcon({
     className: "map-pin",
     html: '<span class="pin-wrap">' + pinSvg(color) + badge + "</span>",
@@ -817,8 +817,7 @@ function makePlaceRow(group) {
   name.lang = "th";
   name.textContent = group.shop;
   const sub = document.createElement("small");
-  const count = group.visits.length;
-  sub.textContent = pad(count) + (count === 1 ? " VISIT" : " VISITS") + " · " + formatDate(latest.date);
+  sub.textContent = formatDate(latest.date);
   text.append(name, sub);
   if (!groupPosition(group)) {
     const note = document.createElement("small");
@@ -915,31 +914,9 @@ function activateShop(id, trigger) {
   announce(group.shop + ", " + group.visits.length + (group.visits.length === 1 ? " visit" : " visits") + " selected on the map.");
 }
 
-const PIN_MARK = '<svg viewBox="0 0 28 38" width="14" height="19" aria-hidden="true"><path d="M14 36.5S2.5 23.2 2.5 14a11.5 11.5 0 0 1 23 0c0 9.2-11.5 22.5-11.5 22.5Z" fill="currentColor" stroke="var(--paper)" stroke-width="2"/></svg>';
-
-function renderPinLegend(groups) {
-  const legend = $("pin-legend");
-  const types = [];
-  groups.forEach((group) => group.visits.forEach(({ entry }) => {
-    typesOf(entry).forEach((type) => { if (!types.includes(type)) types.push(type); });
-  }));
-  legend.hidden = !types.length;
-  legend.replaceChildren(...types.map((type) => {
-    const row = document.createElement("span");
-    row.className = "pin-key";
-    row.style.color = typeColor(type);
-    row.innerHTML = PIN_MARK;
-    const label = document.createElement("span");
-    label.textContent = dishLabel(type);
-    row.appendChild(label);
-    return row;
-  }));
-}
-
 function renderShopList() {
   const list = visibleMapGroups();
   mapCount.textContent = pad(list.length);
-  renderPinLegend(list);
   if (!list.length) {
     shopItemsBox.replaceChildren(emptyState(
       entries.length ? "No places for this dish." : "No places yet.",
