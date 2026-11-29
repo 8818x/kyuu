@@ -115,7 +115,9 @@ input{caret-color:var(--accent)}
 .inscription{font-family:var(--body);font-size:1.12rem;line-height:1.8;color:var(--ink);max-width:66ch;border-top:1px solid var(--rule);padding-top:18px}
 
 /* diary — editorial split: photograph 65 / notes 35 */
-.feature{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:clamp(20px,3.4vw,54px);align-items:start;min-height:0}
+/* A scrapbook page is composed, not top-aligned: the print and its card sit as one
+   group in the middle of the sheet, so the page does not read as half-empty below. */
+.feature{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:clamp(20px,3.4vw,54px);align-items:start;align-content:center;min-height:calc(100svh - 250px)}
 /* a plate is a print mounted on a sheet and taped to the page */
 .plate{position:relative;margin:0;display:block;padding:16px 16px 54px;background:var(--pin);box-shadow:var(--shadow);transform:rotate(-1.2deg)}
 .plate::after{content:"";position:absolute;top:-12px;left:50%;margin-left:-52px;width:104px;height:28px;transform:rotate(-3.5deg);background:linear-gradient(180deg,var(--tape),var(--tape-strong));border-left:1px solid var(--tape-edge);border-right:1px solid var(--tape-edge)}
@@ -126,7 +128,7 @@ picture{display:contents}
 .plate.is-missing{background:var(--photo-well);border:1px solid var(--rule);min-height:clamp(240px,36vw,520px);display:flex;align-items:center;justify-content:center}
 .plate.is-missing .plate-missing{display:block;font-family:var(--label);font-size:.75rem;letter-spacing:.14em;color:var(--secondary);padding:24px;text-align:center}
 /* the writing sits on its own index card, taped at the top right */
-.plate-side{position:relative;display:block;margin-top:clamp(14px,2vw,28px);padding:clamp(18px,2.4vw,30px);height:auto;align-self:start;text-align:left;background:var(--paper);border:1px solid var(--rule);box-shadow:var(--shadow);transform:rotate(1.4deg)}
+.plate-side{position:relative;display:block;margin-top:0;padding:clamp(18px,2.4vw,30px);height:auto;align-self:start;text-align:left;background:var(--paper);border:1px solid var(--rule);box-shadow:var(--shadow);transform:rotate(1.4deg)}
 .plate-side::before{content:"";position:absolute;top:-9px;right:24px;width:62px;height:20px;transform:rotate(4deg);background:linear-gradient(180deg,var(--tape),var(--tape-strong))}
 .plate-head{max-width:none;justify-self:start;text-align:left}
 .plate-meta{display:flex;flex-wrap:wrap;justify-content:flex-start;flex-direction:column;align-items:baseline;gap:3px;margin:clamp(14px,2vw,20px) 0 0;font-family:var(--label);font-size:var(--meta-size);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--secondary);line-height:1.5}
@@ -302,6 +304,7 @@ body.sheet-open{overflow:hidden}
   .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
   .plate{align-self:start}
   .plate-photo{max-height:none}
+  .plate-side{margin-top:clamp(14px,2vw,28px)}
   .plate-head{max-width:34ch}
   .shop-name{font-size:clamp(1.6rem,3vw,2.2rem)}
   .archive-caption{flex-wrap:wrap;white-space:normal;gap:2px 8px;line-height:1.5}
