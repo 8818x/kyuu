@@ -4,7 +4,7 @@ Planning only. No source files were changed. Stack stays HTML + CSS + vanilla JS
 
 ## 1. What the audit found
 
-Full technical audit: [.impeccable/audit/2026-11-19__index-html.md](.impeccable/audit/2026-11-19__index-html.md) — 15/20. Contrast, layout, and the phone sheet are sound. The design is the problem.
+Full technical audit: `.impeccable/audit/2026-11-19__index-html.md` (local working copy only; not in the repository) — 15/20. Contrast, layout, and the phone sheet are sound. The design is the problem.
 
 ## 2. Root UX/UI problems
 

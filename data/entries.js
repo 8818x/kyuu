@@ -6,7 +6,7 @@
 //       A short share.google link will not create a map pin.
 // display: the 3:2 master name; thumb: the 3:2 thumbnail name. Both are written by
 // scripts/add_entry.py, which publishes three AVIF widths from each (display 600/1200/1800,
-// thumb 240/480/880) and lets the page pick per screen. The .webp suffix below is only a
+// thumb 240/480/928) and lets the page pick per screen. The .webp suffix below is only a
 // base name — app.js swaps it for the real .avif at the width the browser asks for.
 // note: optional — leave blank or omit and no note line is shown.
 //

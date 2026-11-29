@@ -120,10 +120,10 @@ function photosOf(entry) {
 }
 
 /* Each photo is published as three AVIF widths per kind by scripts/add_entry.py:
-   display 600/1200/1800 (3:2) and thumb 240/480/880. entries.js names the photo, not a
+   display 600/1200/1800 (3:2) and thumb 240/480/928. entries.js names the photo, not a
    width, so every <img> carries a srcset and the browser downloads the one file its own
    layout and pixel density call for. */
-const PHOTO_WIDTHS = { display: [600, 1200, 1800], thumb: [240, 480, 880] };
+const PHOTO_WIDTHS = { display: [600, 1200, 1800], thumb: [240, 480, 928] };
 
 /* Measured from the real layout, not guessed, because over-reporting costs a whole candidate
    step (a 2x phone would take the 1200 display instead of the 600 one) and under-reporting
@@ -143,9 +143,14 @@ const PHOTO_WIDTHS = { display: [600, 1200, 1800], thumb: [240, 480, 880] };
 
    The print is 62% of a 62/38 grid above 900 and the full column below it, which is why the
    share jumps. The tile grows with the viewport because the gutters are clamped while the two
-   columns are not, so a 360 phone needs 33vw where an 880 one needs 41vw. Past 1650 both stop
+   columns are not, so a 360 phone needs 33vw where a 880 one needs 41vw. Past 1650 both stop
    growing — `.page` caps at 1560 — so they are pinned to the measured px and a 2560 desktop
-   does not talk itself into the 1800 file for an 844 px box. */
+   does not talk itself into the 1800 file for an 844 px box.
+
+   The tile's last number is 461, not the 452 the photograph lays out at: the sheet is rotated
+   ±1.6°, so it paints a 460.24 px box, and a rotated layer is rastered at its painted box. A 2x
+   screen therefore draws between 904 (its own axes) and 921 (the rotated box) device px — which
+   is why the top thumbnail is 928 and the old 880 was 4.6% short. */
 const HERO_SIZES = "(max-width: 600px) 76vw, (max-width: 900px) 84vw, (max-width: 1649px) 51vw, 844px";
 const TILE_SIZES = "(max-width: 430px) 33vw, (max-width: 600px) 39vw, (max-width: 900px) 41vw, (max-width: 1649px) 28vw, 461px";
 
@@ -608,10 +613,11 @@ function makeArchiveTile(item) {
   img.decoding = "async";
   img.draggable = false;
   // Reserve the 3:2 box before the file lands, from the largest thumbnail, so the tile keeps
-  // its height whichever of 240/480/880 the browser picks. CSS covers the img with the mat,
-  // so a smaller candidate is cropped, never stretched.
-  img.width = 880;
-  img.height = 586;
+  // its height whichever of 240/480/928 the browser picks. CSS covers the img with the mat,
+  // so a smaller candidate is cropped, never stretched. Read from PHOTO_WIDTHS rather than
+  // repeated as literals, so the reservation cannot drift from the files on disk.
+  img.width = PHOTO_WIDTHS.thumb[PHOTO_WIDTHS.thumb.length - 1];
+  img.height = Math.floor((img.width * 2) / 3);
   img.onerror = () => { img.hidden = true; };
   mat.appendChild(photoNode(img, thumbSrc(entry), TILE_SIZES));
 

@@ -165,10 +165,11 @@ caption (`PLATE 036 · Apr 2, 2026 · Roti · โรตีเจ้าฟ้า`
 backdrop closes it and focus returns to the photograph.
 
 ### Image sizes
-Nothing is upscaled where it is drawn, and nothing is fetched larger than it is drawn either.
-Every photograph is published **AVIF-only at three widths per kind**: `*-display` at 600, 1200
-and 1800 px wide (3:2), `*-thumb` at 240, 480 and 880 px. Each `<img>` carries a `srcset` of all
-three and a `sizes` that matches where it is actually drawn, so the browser downloads one file:
+Nothing is upscaled at up to 2 device pixels per CSS pixel, and nothing is fetched larger than it
+is drawn either. Every photograph is published **AVIF-only at three widths per kind**: `*-display`
+at 600, 1200 and 1800 px wide (3:2), `*-thumb` at 240, 480 and 928 px. Each `<img>` carries a
+`srcset` of all three and a `sizes` that matches where it is actually drawn, so the browser
+downloads one file:
 
 - **Diary print** — `sizes="(max-width: 600px) 76vw, (max-width: 900px) 84vw, (max-width: 1649px) 51vw, 844px"`.
   Measured: 256 CSS px at 360, 286 at 390 (76vw covers both), 625 at 768 and 748 at 900 (84vw),
@@ -176,11 +177,23 @@ three and a `sizes` that matches where it is actually drawn, so the browser down
   desktop 1800.
 - **Archive tile** — `sizes="(max-width: 430px) 33vw, (max-width: 600px) 39vw, (max-width: 900px) 41vw, (max-width: 1649px) 28vw, 461px"`.
   Measured: 115 CSS px at 360 in two columns, 130 at 390, 233 at 600, 362 at 900, 397 at 1440 in
-  three, 460 past 1650. A 1x phone takes 240, a 2x phone 480, a 2x desktop 880.
+  three, 452 past 1650 with the sheet's rotation painting a 460.24 px box. A 1x phone takes 240,
+  a 2x phone 480, a 2x desktop 928.
 - **Next-plate thumb (56 px) and map place thumb (52 px, 44 on phones)** — fixed `sizes`, so they
   always take the 240 file.
 - **Lightbox** — always the 1800 file, with no `srcset`: it is shown full-screen, which is the
   whole point of opening it.
+
+The top thumbnail is **928** because the archive tile is the one box that grows with the viewport:
+once `.page` caps at 1560 the photograph lays out at 452 px, and the tile's ±1.6° rotation paints
+a 460.24 px box, so a 2x screen draws it at 920 device px. 880 was 4.6% short of that; 928 leaves
+0.8% headroom and costs 101 KB across the 36 entries, with no extra file per entry.
+
+DPR 3 is the one case left soft, and it is deliberate: a rung that covers 1920@3x would be
+1392 px (measured 2.53 MB, +75% on this rung), and one that also covered the diary print at that
+density would be 2500 px (8.2 MB of display files). Both add a file to every entry for a 5760-
+or 7500-px-wide physical screen, so the top of the ladder honours 2x and lets 3x interpolate
+instead — measured 1.49× on a tile and 1.39× on the print at 1920@3x.
 
 The hero is `fetchpriority="high"` and eager; everything else is lazy with `decoding="async"`.
 Hovering an archive tile warms the display image at the width that screen will need.

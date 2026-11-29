@@ -147,10 +147,21 @@ def crop_3x2(src):
 # print is 286 CSS px wide at 390 and the archive tile 130, while the lightbox is full-screen:
 # one 1800 file for every case meant a phone downloaded 6x the pixels it showed.
 #
+# The top thumbnail is 928, not 880. Once `.page` caps at 1560 the archive tile's photograph is
+# drawn 452 CSS px wide, but the sheet is rotated ±1.6°, so the tile paints a 460.24 px box and
+# TILE_SIZES declares 461. At 2x that asks for 922 device px, so an 880 file was stretched
+# 1.046x. 928 covers it with 0.8% headroom and costs 101 KB across all 36 entries (+7.1% on this
+# rung; 240, 480 and every display width are unchanged), with no extra file per entry.
+#
+# The alternative, a fourth rung for 3x desktops, was priced and rejected: covering 1920@3x wants
+# 1381 device px, so a 1392 rung, which measured 2.53 MB — 72% more than the rung it would sit
+# above — for files only a 3x monitor ever fetches. A 2x screen is the realistic top end here, so
+# 3x interpolates rather than every visitor paying for a rung almost nobody requests.
+#
 # AVIF only. In 2026 every browser this site supports decodes it, so a WebP fallback would be a
 # second copy of every photograph that nobody requests.
 DISPLAY_WIDTHS = (600, 1200, 1800)
-THUMB_WIDTHS = (240, 480, 880)
+THUMB_WIDTHS = (240, 480, 928)
 
 # The thumbnail used to run at CRF 42 to stay smaller than its WebP sibling, which made the AVIF
 # the *lower* quality of the two (35.5 dB against WebP's 39.2 dB) — backwards. At CRF 32 it is

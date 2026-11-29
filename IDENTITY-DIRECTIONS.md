@@ -1,6 +1,6 @@
 # Two new identities for Food Diary
 
-Preview gallery: [.impeccable/previews/compare.html](.impeccable/previews/compare.html)
+Preview gallery: `.impeccable/previews/compare.html` (local working copy only; not in the repository)
 
 Preview only. No source file was changed. The screenshots are the live Diary and Map pages with a temporary stylesheet injected in the browser, at 1440×900 and 390×844. Everything shown here is a proposal to choose from, not the current site.
 
