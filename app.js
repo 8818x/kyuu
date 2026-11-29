@@ -1531,7 +1531,8 @@ function filterTriggerContent(label, counts) {
     filterCurrent.appendChild(glyph);
   }
   const name = document.createElement("span");
-  name.textContent = label === filters[0] ? "All plates" : dishLabel(label);
+  // The label already says Plates, so the value never repeats the word: "Plates / All 036".
+  name.textContent = label === filters[0] ? "All" : dishLabel(label);
   const count = document.createElement("span");
   count.className = "filter-count";
   count.textContent = pad(counts[label]);
